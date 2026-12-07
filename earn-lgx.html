@@ -3,22 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Earn LGX - Trivia, Daily Tasks &amp; Casino Games - LiLGcoin - Open source P2P money</title>
-<meta name="description" content="Earn real LGX the free way: answer crypto trivia, finish daily tasks and play casino games right in your browser. No sign-in, no pay to play. Cash out your trivia LGX with a QR code in the LiLGcoin Wallet.">
+<title>Earn LGX - Crypto Trivia - LiLGcoin - Open source P2P money</title>
+<meta name="description" content="Earn real LGX the free way: answer crypto trivia right in your browser. No sign-in, no pay to play. Cash out your trivia LGX with a QR code in the LiLGcoin Wallet.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LiLGcoin">
-<meta property="og:title" content="Earn LGX - Trivia, Daily Tasks &amp; Casino Games - LiLGcoin - Open source P2P money">
-<meta property="og:description" content="Earn real LGX the free way: answer crypto trivia, finish daily tasks and play casino games right in your browser. No sign-in, no pay to play. Cash out your trivia LGX with a QR code in the LiLGcoin Wallet.">
+<meta property="og:title" content="Earn LGX - Crypto Trivia - LiLGcoin - Open source P2P money">
+<meta property="og:description" content="Earn real LGX the free way: answer crypto trivia right in your browser. No sign-in, no pay to play. Cash out your trivia LGX with a QR code in the LiLGcoin Wallet.">
 <meta property="og:url" content="https://lilgcoin.org/earn-lgx.html">
 <meta property="og:image" content="https://lilgcoin.org/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Earn LGX - Trivia, Daily Tasks &amp; Casino Games - LiLGcoin - Open source P2P money">
-<meta name="twitter:description" content="Earn real LGX the free way: answer crypto trivia, finish daily tasks and play casino games right in your browser. No sign-in, no pay to play. Cash out your trivia LGX with a QR code in the LiLGcoin Wallet.">
+<meta name="twitter:title" content="Earn LGX - Crypto Trivia - LiLGcoin - Open source P2P money">
+<meta name="twitter:description" content="Earn real LGX the free way: answer crypto trivia right in your browser. No sign-in, no pay to play. Cash out your trivia LGX with a QR code in the LiLGcoin Wallet.">
 <meta name="twitter:image" content="https://lilgcoin.org/og-image.png">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -76,33 +76,6 @@
   .earn-balance .total span { font-size: 26px; }
   .earn-balance .sub { color: #c8cdd4; font-size: 15px; margin-top: 4px; }
   .earn-balance .sub strong { color: #FFD54A; }
-  .task-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 8px; }
-  .task { display: flex; align-items: center; gap: 14px; background: #f7f7f7; border: 1px solid #e5e5e5; border-radius: 10px; padding: 14px 16px; }
-  .task.done { opacity: .62; }
-  .task .icon { font-size: 26px; flex: none; width: 34px; text-align: center; }
-  .task .body { flex: 1; min-width: 0; }
-  .task .name { font-weight: 700; color: #222; font-size: 16px; }
-  .task .desc { color: #666; font-size: 14px; }
-  .task .reward { color: #8a6d00; font-weight: 700; font-size: 15px; white-space: nowrap; }
-  .task button { flex: none; cursor: pointer; border: 1px solid #e8b800; background: #FFD54A; color: #222; font-weight: 700; border-radius: 4px; padding: 9px 16px; font-size: 15px; font-family: inherit; }
-  .task button:disabled { background: #e5e5e5; border-color: #d5d5d5; color: #888; cursor: default; }
-  .task button.go { background: #fff; border-color: #c89300; color: #8a6d00; }
-  .casino-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
-  @media (min-width: 640px) { .casino-grid { grid-template-columns: 1fr 1fr 1fr; } }
-  .casino-card { background: #0e1116; border-radius: 14px; padding: 20px 16px; text-align: center; color: #e8ecf1; box-shadow: 0 10px 34px rgba(0,0,0,.22); }
-  .casino-card h3 { color: #FFD54A; font-size: 19px; margin: 0 0 4px; padding: 0; border: none; }
-  .casino-card p { color: #9aa3ad; font-size: 14px; margin-bottom: 14px; }
-  .casino-card .result { min-height: 26px; color: #FFD54A; font-weight: 700; font-size: 16px; margin: 12px 0 4px; }
-  .casino-card .result small { color: #9aa3ad; font-weight: 400; }
-  .casino-card button { cursor: pointer; border: 1px solid #e8b800; background: #FFD54A; color: #222; font-weight: 700; border-radius: 4px; padding: 11px 22px; font-size: 16px; font-family: inherit; margin-top: 6px; }
-  .casino-card button:disabled { opacity: .55; cursor: default; }
-  .slots { display: flex; justify-content: center; gap: 8px; margin: 6px 0; }
-  .slots .reel { width: 62px; height: 62px; background: #1c2534; border: 2px solid #2a3342; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 34px; }
-  .dice-face { width: 76px; height: 76px; background: #fff; color: #222; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 42px; font-weight: 800; margin: 6px auto; }
-  .coin { width: 76px; height: 76px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffe082, #f5b301); color: #7a5200; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 800; margin: 6px auto; border: 3px solid #b97e00; }
-  .pick-row { display: flex; gap: 8px; justify-content: center; }
-  .pick-row button { padding: 9px 14px; font-size: 15px; }
-  .pick-row button.picked { background: #fff; color: #8a6d00; }
   .earn-note { text-align: center; color: #888; font-size: 14px; margin-top: 26px; }
   .cashout-card { background: #0e1116; border-radius: 14px; padding: 22px 20px; text-align: center; margin: 0 auto 28px; box-shadow: 0 10px 34px rgba(0,0,0,.22); color: #e8ecf1; }
   .cashout-card .label { color: #9aa3ad; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; }
@@ -216,13 +189,12 @@
 
 <div class="faq">
 <h1>Earn LGX</h1>
-<p>Straight from the whitepaper, Section 6 (LGX Gaming): a game where you earn LiLGcoin doing daily tasks and playing casino games — and now, answering crypto trivia. Free to play, right in your browser. No sign-in, no pay to play, nothing to lose. Every right trivia answer earns <strong>1 point = 2 LGX</strong>. When your trivia LGX reaches the minimum, cash out with a QR code scanned in the LiLGcoin Wallet.</p>
+<p>Straight from the whitepaper, Section 6 (LGX Gaming): a game where you earn LiLGcoin answering crypto trivia. Free to play, right in your browser. No sign-in, no pay to play, nothing to lose. Every right trivia answer earns <strong>1 point = 2 LGX</strong>. When your trivia LGX reaches the minimum, cash out with a QR code scanned in the LiLGcoin Wallet.</p>
 
 <div class="earn-balance">
   <div class="label">Your cashout LGX — from trivia</div>
   <div class="total"><span>&#8370;</span> <span id="triviaLgx">0</span></div>
   <div class="sub">Trivia points: <strong id="triviaPoints">0</strong> &nbsp;&middot;&nbsp; 1 point = 2 LGX &nbsp;&middot;&nbsp; Rounds played: <strong id="triviaRounds">0</strong></div>
-  <div class="sub">Fun points (tasks + games): <strong id="funPoints">0</strong> &nbsp;&middot;&nbsp; Day streak: <strong id="streak">0</strong></div>
 </div>
 
 <div class="cashout-card" id="cashoutCard">
@@ -263,47 +235,7 @@
   </div>
 </div>
 
-<h2>Daily tasks</h2>
-<p>New tasks every day. Finish one, claim your fun points. Tasks reset at midnight.</p>
-<div class="task-list" id="taskList"></div>
-
-<h2>Casino games</h2>
-<p>Free spins, free rolls, free flips — every play earns fun points. There is no way to lose your balance here: even a miss still pays a little.</p>
-<div class="casino-grid">
-  <div class="casino-card">
-    <h3>LGX Slots</h3>
-    <p>Three reels. Match all three for the jackpot.</p>
-    <div class="slots">
-      <div class="reel" id="reel0">&#8370;</div>
-      <div class="reel" id="reel1">&#9733;</div>
-      <div class="reel" id="reel2">7</div>
-    </div>
-    <div class="result" id="slotsResult">&nbsp;</div>
-    <button id="spinBtn">Spin — free</button>
-    <div class="result"><small>3 &#8370; = +75 &nbsp;&middot;&nbsp; 3 7s = +100 &nbsp;&middot;&nbsp; any 3 match = +50 &nbsp;&middot;&nbsp; any 2 match = +15 &nbsp;&middot;&nbsp; no match = +5</small></div>
-  </div>
-  <div class="casino-card">
-    <h3>Dice Roll</h3>
-    <p>Roll the die. High roll, high reward.</p>
-    <div class="dice-face" id="diceFace">?</div>
-    <div class="result" id="diceResult">&nbsp;</div>
-    <button id="diceBtn">Roll — free</button>
-    <div class="result"><small>6 = +50 &nbsp;&middot;&nbsp; 4–5 = +20 &nbsp;&middot;&nbsp; 1–3 = +5</small></div>
-  </div>
-  <div class="casino-card">
-    <h3>Coin Flip</h3>
-    <p>Call it. Heads or tails?</p>
-    <div class="coin" id="coinFace">&#8370;</div>
-    <div class="pick-row">
-      <button id="pickHeads">Heads</button>
-      <button id="pickTails">Tails</button>
-    </div>
-    <div class="result" id="coinResult">&nbsp;</div>
-    <div class="result"><small>Right call = +30 &nbsp;&middot;&nbsp; wrong call = +5</small></div>
-  </div>
-</div>
-
-<p class="earn-note">Your trivia LGX is saved on this device only until the QR cashout goes live — then it becomes real on-chain LGX in your LiLGcoin Wallet. Daily tasks and casino games earn fun points on this device (in-game points, not on-chain LGX). Real LGX is bought and sold on the <a href="buy-lgx.html">Buy</a> and <a href="sell-lgx.html">Sell</a> pages. No wallet or sign-up needed to play. New here? The <a href="faq.html">FAQ</a> explains LiLGcoin, and <a href="game.html">LGX Coin Catch</a> is the first game on the site.</p>
+<p class="earn-note">Your trivia LGX is saved on this device only until the QR cashout goes live — then it becomes real on-chain LGX in your LiLGcoin Wallet. Real LGX is bought and sold on the <a href="buy-lgx.html">Buy</a> and <a href="sell-lgx.html">Sell</a> pages. No wallet or sign-up needed to play. New here? The <a href="faq.html">FAQ</a> explains LiLGcoin, and <a href="game.html">LGX Coin Catch</a> is the first game on the site.</p>
 </div>
 <div class="toast" id="toast"></div>
 <footer>
@@ -361,7 +293,6 @@
   var ROUND_SIZE = 10;          // questions per round
   var LGX_PER_POINT = 2;        // 1 point = 2 LGX
   var MIN_CASHOUT = 100;        // LGX needed to cash out
-  var HARD_SHARE = 0.25;        // target share of hard questions in a round
   var BANK_URL = 'trivia-questions.json';
   var CASHOUT_LIVE = false;     // flips true when the claim contract + signing server are live
   var CASHOUT_SERVER = '';      // signing-server URL for voucher requests (set when live)
@@ -408,31 +339,6 @@
     return a;
   }
 
-  // ---- Fun points store (daily tasks + casino games) — in-game points only ----
-  var store = {};
-  try { store = JSON.parse(localStorage.getItem('lgxEarn') || '{}'); } catch (e) { store = {}; }
-  function todayKey() {
-    var d = new Date();
-    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
-  }
-  function yesterdayKey() {
-    var d = new Date(); d.setDate(d.getDate() - 1);
-    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
-  }
-  if (typeof store.balance !== 'number') store.balance = 0;
-  if (store.todayDate !== todayKey()) {
-    store.todayDate = todayKey();
-    store.todayEarned = 0;
-    store.tasksDone = {};
-  }
-  if (!store.tasksDone) store.tasksDone = {};
-  if (typeof store.todayEarned !== 'number') store.todayEarned = 0;
-  if (typeof store.streak !== 'number') store.streak = 0;
-  if (typeof store.lastCheckin !== 'string') store.lastCheckin = '';
-  function saveFun() {
-    try { localStorage.setItem('lgxEarn', JSON.stringify(store)); } catch (e) {}
-  }
-
   // ---- Trivia store — the cashout balance ----
   var trivia = {};
   try { trivia = JSON.parse(localStorage.getItem('lgxTrivia') || '{}'); } catch (e) { trivia = {}; }
@@ -449,14 +355,10 @@
   var triviaLgxEl = document.getElementById('triviaLgx');
   var triviaPointsEl = document.getElementById('triviaPoints');
   var triviaRoundsEl = document.getElementById('triviaRounds');
-  var funPointsEl = document.getElementById('funPoints');
-  var streakEl = document.getElementById('streak');
   function renderBalance() {
     triviaLgxEl.textContent = triviaLgx().toLocaleString();
     triviaPointsEl.textContent = trivia.points.toLocaleString();
     triviaRoundsEl.textContent = trivia.rounds;
-    funPointsEl.textContent = store.balance.toLocaleString();
-    streakEl.textContent = store.streak;
   }
   var cashoutBalanceEl = document.getElementById('cashoutBalance');
   var cashoutFillEl = document.getElementById('cashoutFill');
@@ -492,144 +394,12 @@
     cashoutStatusEl.textContent = 'Requesting your cashout QR code…';
   });
 
-  function awardFun(n, msg) {
-    store.balance += n;
-    store.todayEarned += n;
-    saveFun(); renderBalance();
-    toast('+' + n + ' fun points — ' + msg);
-  }
   function awardTriviaPoint() {
     trivia.points += 1;
     trivia.correct += 1;
     saveTrivia(); renderBalance(); renderCashout();
     toast('+1 point = +2 LGX — nice one!');
   }
-
-  // ---- Daily tasks (unchanged) ----
-  var TASKS = [
-    { id: 'checkin', icon: '📅', name: 'Daily check-in', desc: 'Come back every day and claim your bonus.', reward: 25, action: 'claim' },
-    { id: 'catch', icon: '👛', name: 'Play LGX Coin Catch', desc: 'Play a round of the first LGX game.', reward: 10, action: 'go', href: 'game.html' },
-    { id: 'price', icon: '📈', name: 'Check the live LGX price', desc: 'See what LGX is trading at right now.', reward: 10, action: 'go', href: 'price.html' },
-    { id: 'whitepaper', icon: '📄', name: 'Read the Whitepaper', desc: 'The 2021 plan — Section 6 is where this game comes from.', reward: 15, action: 'go', href: 'whitepaper.html' },
-    { id: 'community', icon: '👥', name: 'Visit the Community', desc: 'See where the LGX community hangs out.', reward: 10, action: 'go', href: 'community.html' },
-    { id: 'faq', icon: '❓', name: 'Read the FAQ', desc: 'New to LiLGcoin? Start here.', reward: 10, action: 'go', href: 'faq.html' }
-  ];
-  var listEl = document.getElementById('taskList');
-  TASKS.forEach(function (t) {
-    var done = !!store.tasksDone[t.id];
-    var row = document.createElement('div');
-    row.className = 'task' + (done ? ' done' : '');
-    var btnLabel = done ? 'Done ✓' : (t.action === 'claim' ? 'Claim' : 'Go');
-    row.innerHTML = '<div class="icon">' + t.icon + '</div>' +
-      '<div class="body"><div class="name">' + t.name + '</div><div class="desc">' + t.desc + '</div></div>' +
-      '<div class="reward">+' + t.reward + ' pts</div>';
-    var btn = document.createElement('button');
-    btn.textContent = btnLabel;
-    btn.disabled = done;
-    if (t.action === 'go') btn.classList.add('go');
-    btn.addEventListener('click', function () {
-      if (store.tasksDone[t.id]) return;
-      store.tasksDone[t.id] = true;
-      if (t.id === 'checkin') {
-        if (store.lastCheckin === yesterdayKey()) store.streak += 1;
-        else if (store.lastCheckin !== todayKey()) store.streak = 1;
-        store.lastCheckin = todayKey();
-      }
-      awardFun(t.reward, t.name);
-      row.classList.add('done');
-      btn.textContent = 'Done ✓';
-      btn.disabled = true;
-      if (t.action === 'go') {
-        setTimeout(function () { window.location.href = t.href; }, 700);
-      }
-    });
-    row.appendChild(btn);
-    listEl.appendChild(row);
-  });
-
-  // ---- Casino games (unchanged, fun points) ----
-  var SYMBOLS = ['\u20B2', '\u2605', '\u25C6', '\u2665', '7'];
-  var spinBtn = document.getElementById('spinBtn');
-  var slotsResult = document.getElementById('slotsResult');
-  spinBtn.addEventListener('click', function () {
-    spinBtn.disabled = true;
-    var reels = [0, 1, 2].map(function (i) { return document.getElementById('reel' + i); });
-    var spins = 0;
-    var final = [0, 1, 2].map(function () { return SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]; });
-    var iv = setInterval(function () {
-      spins++;
-      reels.forEach(function (r) { r.textContent = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]; });
-      if (spins >= 10) {
-        clearInterval(iv);
-        reels.forEach(function (r, i) { r.textContent = final[i]; });
-        var win;
-        if (final[0] === final[1] && final[1] === final[2]) {
-          win = final[0] === '7' ? 100 : (final[0] === '\u20B2' ? 75 : 50);
-          slotsResult.textContent = 'Jackpot! Three ' + final[0] + 's — +' + win + ' pts';
-        } else if (final[0] === final[1] || final[1] === final[2] || final[0] === final[2]) {
-          win = 15;
-          slotsResult.textContent = 'Two match — +' + win + ' pts';
-        } else {
-          win = 5;
-          slotsResult.textContent = 'No match — still +5 pts for playing';
-        }
-        awardFun(win, 'LGX Slots');
-        spinBtn.disabled = false;
-      }
-    }, 70);
-  });
-
-  var diceBtn = document.getElementById('diceBtn');
-  var diceFace = document.getElementById('diceFace');
-  var diceResult = document.getElementById('diceResult');
-  diceBtn.addEventListener('click', function () {
-    diceBtn.disabled = true;
-    var ticks = 0;
-    var iv = setInterval(function () {
-      ticks++;
-      diceFace.textContent = 1 + Math.floor(Math.random() * 6);
-      if (ticks >= 8) {
-        clearInterval(iv);
-        var roll = 1 + Math.floor(Math.random() * 6);
-        diceFace.textContent = roll;
-        var win, msg;
-        if (roll === 6) { win = 50; msg = 'Six! +50 pts'; }
-        else if (roll >= 4) { win = 20; msg = 'Rolled a ' + roll + ' — +20 pts'; }
-        else { win = 5; msg = 'Rolled a ' + roll + ' — still +5 pts'; }
-        diceResult.textContent = msg;
-        awardFun(win, 'Dice Roll');
-        diceBtn.disabled = false;
-      }
-    }, 70);
-  });
-
-  var coinFace = document.getElementById('coinFace');
-  var coinResult = document.getElementById('coinResult');
-  var headsBtn = document.getElementById('pickHeads');
-  var tailsBtn = document.getElementById('pickTails');
-  function flip(choice) {
-    headsBtn.classList.toggle('picked', choice === 'H');
-    tailsBtn.classList.toggle('picked', choice === 'T');
-    headsBtn.disabled = true; tailsBtn.disabled = true;
-    var flips = 0;
-    var iv = setInterval(function () {
-      flips++;
-      coinFace.textContent = Math.random() < 0.5 ? 'H' : 'T';
-      if (flips >= 9) {
-        clearInterval(iv);
-        var landed = Math.random() < 0.5 ? 'H' : 'T';
-        coinFace.textContent = landed;
-        var right = landed === choice;
-        var win = right ? 30 : 5;
-        coinResult.textContent = (landed === 'H' ? 'Heads' : 'Tails') + ' — ' + (right ? 'you called it! +30 pts' : 'wrong call — still +5 pts');
-        awardFun(win, 'Coin Flip');
-        headsBtn.disabled = false; tailsBtn.disabled = false;
-        headsBtn.classList.remove('picked'); tailsBtn.classList.remove('picked');
-      }
-    }, 80);
-  }
-  headsBtn.addEventListener('click', function () { flip('H'); });
-  tailsBtn.addEventListener('click', function () { flip('T'); });
 
   // ---- Trivia ----
   var bank = FALLBACK_BANK.slice();
@@ -680,21 +450,15 @@
   var answered = false;
 
   function pickRoundQs(topic) {
+    // Plain random draw, preferring questions not seen yet. Hard questions
+    // are rare by design (24 in the whole pool), so they show up when drawn.
     var pool = topic === 'mixed' ? bank.slice() : bank.filter(function (q) { return q.t === topic; });
     if (!pool.length) return [];
     var seenSet = {};
     trivia.seen.forEach(function (id) { seenSet[id] = true; });
     var fresh = pool.filter(function (q) { return !seenSet[q.id]; });
     var use = fresh.length >= ROUND_SIZE ? fresh : pool.slice();
-    var hard = shuffle(use.filter(function (q) { return q.d === 'hard'; }));
-    var med = shuffle(use.filter(function (q) { return q.d !== 'hard'; }));
-    var wantHard = Math.min(hard.length, Math.round(ROUND_SIZE * HARD_SHARE));
-    var picked = shuffle(hard.slice(0, wantHard).concat(med)).slice(0, ROUND_SIZE);
-    if (picked.length < ROUND_SIZE) {
-      var rest = shuffle(use.filter(function (q) { return picked.indexOf(q) === -1; }));
-      picked = picked.concat(rest).slice(0, ROUND_SIZE);
-    }
-    return shuffle(picked);
+    return shuffle(use).slice(0, ROUND_SIZE);
   }
   function markSeen(id) {
     if (trivia.seen.indexOf(id) === -1) {
@@ -809,7 +573,6 @@
 
   renderBalance();
   renderCashout();
-  saveFun();
   saveTrivia();
   loadBank();
 })();
