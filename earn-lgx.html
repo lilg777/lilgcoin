@@ -97,10 +97,8 @@
   .trivia-card p { color: #c8cdd4; font-size: 15px; margin-bottom: 12px; }
   .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 6px; }
   @media (min-width: 640px) { .cat-grid { grid-template-columns: 1fr 1fr 1fr; } }
-  .cat-btn { cursor: pointer; background: #1c2534; border: 1px solid #2a3342; color: #e8ecf1; border-radius: 10px; padding: 12px 10px; font-size: 15px; font-weight: 700; font-family: inherit; text-align: center; }
-  .cat-btn small { display: block; color: #9aa3ad; font-weight: 400; font-size: 13px; margin-top: 2px; }
-  .cat-btn:hover { border-color: #FFD54A; }
-  .cat-btn.picked { border-color: #FFD54A; background: #2a3342; }
+  .cat { background: #1c2534; border: 1px solid #2a3342; color: #e8ecf1; border-radius: 10px; padding: 12px 10px; font-size: 15px; font-weight: 700; font-family: inherit; text-align: center; }
+  .cat small { display: block; color: #9aa3ad; font-weight: 400; font-size: 13px; margin-top: 2px; }
   .q-meta { display: flex; justify-content: space-between; color: #9aa3ad; font-size: 14px; margin: 14px 0 8px; }
   .q-meta .diff { color: #FFD54A; font-weight: 700; }
   .q-meta .diff.hard { color: #ff8a80; }
@@ -210,11 +208,14 @@
 </div>
 
 <h2>LGX Trivia</h2>
-<p>Ten questions a round, A/B/C/D multiple choice. Pick a topic or play them all mixed. Every right answer is <strong>1 point = 2 LGX</strong> toward your cashout. <span id="bankCount">Loading the question bank…</span></p>
+<p>Ten questions a round, A/B/C/D multiple choice. Questions come out at random from all 9 categories below. Every right answer is <strong>1 point = 2 LGX</strong> toward your cashout. <span id="bankCount">Loading the question bank…</span></p>
 <div class="trivia-card" id="triviaCard">
   <h3>🧠 Crypto Trivia</h3>
-  <p>Eight topics, one brain. Medium questions with hard ones mixed in — the hard ones still pay the same 2 LGX, they just make you work for it.</p>
-  <div class="cat-grid" id="catGrid"></div>
+  <p>Nine categories, one brain. Questions come out at random from the whole bank — medium questions with 24 hard ones mixed in. The hard ones still pay the same 2 LGX, they just make you work for it.</p>
+  <div id="catPicker">
+    <div class="cat-grid" id="catGrid"></div>
+    <button class="btn" id="startBtn">Start a round — 10 random questions</button>
+  </div>
   <div id="quizArea" style="display:none">
     <div class="q-meta"><span id="qCount">Question 1 of 10</span><span class="diff" id="qDiff">Medium</span></div>
     <div class="q-text" id="qText"></div>
@@ -222,7 +223,7 @@
     <div class="q-feedback" id="qFeedback"></div>
     <div class="q-actions">
       <button id="nextBtn" disabled>Next question</button>
-      <button class="ghost" id="quitBtn">Change topic</button>
+      <button class="ghost" id="quitBtn">Back to categories</button>
     </div>
   </div>
   <div class="round-summary" id="roundSummary" style="display:none">
@@ -230,7 +231,7 @@
     <p id="summaryText"></p>
     <div class="q-actions">
       <button id="againBtn">Play again</button>
-      <button class="ghost" id="summaryQuitBtn">Change topic</button>
+      <button class="ghost" id="summaryQuitBtn">Back to categories</button>
     </div>
   </div>
 </div>
@@ -430,29 +431,28 @@
     var total = bank.length;
     bankCountEl.textContent = total.toLocaleString() + ' questions live in the bank — growing to 5,000.';
     TOPIC_ORDER.forEach(function (key) {
-      var b = document.createElement('button');
-      b.className = 'cat-btn';
-      b.innerHTML = TOPICS[key].name + '<small>' + counts[key] + ' questions · ' + TOPICS[key].desc + '</small>';
-      b.addEventListener('click', function () { startRound(key); });
-      catGrid.appendChild(b);
+      var d = document.createElement('div');
+      d.className = 'cat';
+      d.innerHTML = TOPICS[key].name + '<small>' + counts[key] + ' questions · ' + TOPICS[key].desc + '</small>';
+      catGrid.appendChild(d);
     });
-    var mix = document.createElement('button');
-    mix.className = 'cat-btn';
+    var mix = document.createElement('div');
+    mix.className = 'cat';
     mix.innerHTML = 'Mixed — all topics<small>' + total + ' questions · a bit of everything</small>';
-    mix.addEventListener('click', function () { startRound('mixed'); });
     catGrid.appendChild(mix);
   }
 
   var roundQs = [];
   var roundIdx = 0;
   var roundScore = 0;
-  var roundTopic = 'mixed';
   var answered = false;
+  var catPicker = document.getElementById('catPicker');
 
-  function pickRoundQs(topic) {
-    // Plain random draw, preferring questions not seen yet. Hard questions
-    // are rare by design (24 in the whole pool), so they show up when drawn.
-    var pool = topic === 'mixed' ? bank.slice() : bank.filter(function (q) { return q.t === topic; });
+  function pickRoundQs() {
+    // Random draw from the whole bank, preferring questions not seen yet.
+    // Hard questions are rare by design (24 in the whole pool), so they
+    // show up when drawn.
+    var pool = bank.slice();
     if (!pool.length) return [];
     var seenSet = {};
     trivia.seen.forEach(function (id) { seenSet[id] = true; });
@@ -467,16 +467,16 @@
       saveTrivia();
     }
   }
-  function startRound(topic) {
-    roundTopic = topic;
-    roundQs = pickRoundQs(topic);
+  function startRound() {
+    roundQs = pickRoundQs();
     if (!roundQs.length) {
-      toast('No questions in that topic yet — try Mixed.');
+      toast('No questions loaded yet — try again in a moment.');
       return;
     }
     roundIdx = 0;
     roundScore = 0;
     roundSummary.style.display = 'none';
+    catPicker.style.display = 'none';
     quizArea.style.display = 'block';
     showQuestion();
     document.getElementById('triviaCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -484,7 +484,7 @@
   function showQuestion() {
     var q = roundQs[roundIdx];
     answered = false;
-    qCountEl.textContent = 'Question ' + (roundIdx + 1) + ' of ' + roundQs.length + (roundTopic === 'mixed' ? ' · Mixed' : ' · ' + TOPICS[roundTopic].name);
+    qCountEl.textContent = 'Question ' + (roundIdx + 1) + ' of ' + roundQs.length;
     qDiffEl.textContent = q.d === 'hard' ? 'Hard' : 'Medium';
     qDiffEl.className = 'diff' + (q.d === 'hard' ? ' hard' : '');
     qTextEl.textContent = q.q;
@@ -541,9 +541,11 @@
   function quitRound() {
     quizArea.style.display = 'none';
     roundSummary.style.display = 'none';
+    catPicker.style.display = 'block';
   }
   quitBtn.addEventListener('click', quitRound);
-  document.getElementById('againBtn').addEventListener('click', function () { startRound(roundTopic); });
+  document.getElementById('startBtn').addEventListener('click', function () { startRound(); });
+  document.getElementById('againBtn').addEventListener('click', function () { startRound(); });
   document.getElementById('summaryQuitBtn').addEventListener('click', quitRound);
 
   // Load the bank, then render the topic grid.
