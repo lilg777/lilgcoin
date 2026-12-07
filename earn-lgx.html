@@ -3,22 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Earn LGX - Daily Tasks &amp; Casino Games - LiLGcoin - Open source P2P money</title>
-<meta name="description" content="Earn LGX the free way: finish daily tasks and play casino games right in your browser. No wallet, no deposits, nothing to lose. From the LiLGcoin whitepaper, Section 6: LGX Gaming.">
+<title>Earn LGX - Trivia, Daily Tasks &amp; Casino Games - LiLGcoin - Open source P2P money</title>
+<meta name="description" content="Earn real LGX the free way: answer crypto trivia, finish daily tasks and play casino games right in your browser. No sign-in, no pay to play. Cash out your trivia LGX with a QR code in the LiLGcoin Wallet.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LiLGcoin">
-<meta property="og:title" content="Earn LGX - Daily Tasks &amp; Casino Games - LiLGcoin - Open source P2P money">
-<meta property="og:description" content="Earn LGX the free way: finish daily tasks and play casino games right in your browser. No wallet, no deposits, nothing to lose.">
+<meta property="og:title" content="Earn LGX - Trivia, Daily Tasks &amp; Casino Games - LiLGcoin - Open source P2P money">
+<meta property="og:description" content="Earn real LGX the free way: answer crypto trivia, finish daily tasks and play casino games right in your browser. No sign-in, no pay to play. Cash out your trivia LGX with a QR code in the LiLGcoin Wallet.">
 <meta property="og:url" content="https://lilgcoin.org/earn-lgx.html">
 <meta property="og:image" content="https://lilgcoin.org/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Earn LGX - Daily Tasks &amp; Casino Games - LiLGcoin - Open source P2P money">
-<meta name="twitter:description" content="Earn LGX the free way: finish daily tasks and play casino games right in your browser. No wallet, no deposits, nothing to lose.">
+<meta name="twitter:title" content="Earn LGX - Trivia, Daily Tasks &amp; Casino Games - LiLGcoin - Open source P2P money">
+<meta name="twitter:description" content="Earn real LGX the free way: answer crypto trivia, finish daily tasks and play casino games right in your browser. No sign-in, no pay to play. Cash out your trivia LGX with a QR code in the LiLGcoin Wallet.">
 <meta name="twitter:image" content="https://lilgcoin.org/og-image.png">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -104,17 +104,50 @@
   .pick-row button { padding: 9px 14px; font-size: 15px; }
   .pick-row button.picked { background: #fff; color: #8a6d00; }
   .earn-note { text-align: center; color: #888; font-size: 14px; margin-top: 26px; }
-  .faucet-card { background: #0e1116; border-radius: 14px; padding: 22px 20px; text-align: center; margin: 0 auto 28px; box-shadow: 0 10px 34px rgba(0,0,0,.22); color: #e8ecf1; }
-  .faucet-card .label { color: #9aa3ad; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; }
-  .faucet-card h3 { color: #FFD54A; font-size: 21px; margin: 6px 0 4px; padding: 0; border: none; }
-  .faucet-card p { color: #c8cdd4; font-size: 15px; margin-bottom: 10px; }
-  .faucet-card .sub { color: #9aa3ad; font-size: 15px; margin-bottom: 14px; }
-  .faucet-card .sub strong { color: #FFD54A; }
-  .faucet-card .btn { cursor: pointer; border: 1px solid #e8b800; background: #FFD54A; color: #222; font-weight: 700; border-radius: 4px; padding: 11px 22px; font-size: 16px; font-family: inherit; margin: 4px 4px 0; }
-  .faucet-card .btn.ghost { background: transparent; color: #FFD54A; border-color: #FFD54A; }
-  .faucet-card .btn:disabled { opacity: .5; cursor: default; }
-  .faucet-card .status { min-height: 24px; color: #FFD54A; font-size: 15px; margin-top: 12px; }
-  .faucet-card .status small { color: #9aa3ad; }
+  .cashout-card { background: #0e1116; border-radius: 14px; padding: 22px 20px; text-align: center; margin: 0 auto 28px; box-shadow: 0 10px 34px rgba(0,0,0,.22); color: #e8ecf1; }
+  .cashout-card .label { color: #9aa3ad; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; }
+  .cashout-card h3 { color: #FFD54A; font-size: 21px; margin: 6px 0 4px; padding: 0; border: none; }
+  .cashout-card p { color: #c8cdd4; font-size: 15px; margin-bottom: 10px; }
+  .cashout-card .sub { color: #9aa3ad; font-size: 15px; margin-bottom: 14px; }
+  .cashout-card .sub strong { color: #FFD54A; }
+  .cashout-card .btn { cursor: pointer; border: 1px solid #e8b800; background: #FFD54A; color: #222; font-weight: 700; border-radius: 4px; padding: 11px 22px; font-size: 16px; font-family: inherit; margin: 4px 4px 0; }
+  .cashout-card .btn.ghost { background: transparent; color: #FFD54A; border-color: #FFD54A; }
+  .cashout-card .btn:disabled { opacity: .5; cursor: default; }
+  .cashout-card .status { min-height: 24px; color: #FFD54A; font-size: 15px; margin-top: 12px; }
+  .cashout-card .status small { color: #9aa3ad; }
+  .progress { height: 12px; background: #1c2534; border-radius: 6px; overflow: hidden; margin: 10px auto 6px; max-width: 420px; }
+  .progress .fill { height: 100%; background: #FFD54A; width: 0%; transition: width .4s; }
+  .qr-box { width: 220px; height: 220px; margin: 14px auto 4px; background: #fff; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #666; font-size: 15px; padding: 16px; text-align: center; }
+  .qr-box img { width: 100%; height: 100%; object-fit: contain; }
+  .trivia-card { background: #0e1116; border-radius: 14px; padding: 22px 20px; margin: 0 auto 8px; box-shadow: 0 10px 34px rgba(0,0,0,.22); color: #e8ecf1; }
+  .trivia-card h3 { color: #FFD54A; font-size: 21px; margin: 0 0 4px; padding: 0; border: none; }
+  .trivia-card p { color: #c8cdd4; font-size: 15px; margin-bottom: 12px; }
+  .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 6px; }
+  @media (min-width: 640px) { .cat-grid { grid-template-columns: 1fr 1fr 1fr; } }
+  .cat-btn { cursor: pointer; background: #1c2534; border: 1px solid #2a3342; color: #e8ecf1; border-radius: 10px; padding: 12px 10px; font-size: 15px; font-weight: 700; font-family: inherit; text-align: center; }
+  .cat-btn small { display: block; color: #9aa3ad; font-weight: 400; font-size: 13px; margin-top: 2px; }
+  .cat-btn:hover { border-color: #FFD54A; }
+  .cat-btn.picked { border-color: #FFD54A; background: #2a3342; }
+  .q-meta { display: flex; justify-content: space-between; color: #9aa3ad; font-size: 14px; margin: 14px 0 8px; }
+  .q-meta .diff { color: #FFD54A; font-weight: 700; }
+  .q-meta .diff.hard { color: #ff8a80; }
+  .q-text { font-size: 19px; font-weight: 700; color: #fff; margin-bottom: 14px; }
+  .opt-list { display: flex; flex-direction: column; gap: 10px; }
+  .opt-btn { cursor: pointer; background: #1c2534; border: 1px solid #2a3342; color: #e8ecf1; border-radius: 10px; padding: 12px 14px; font-size: 16px; font-family: inherit; text-align: left; }
+  .opt-btn:hover:not(:disabled) { border-color: #FFD54A; }
+  .opt-btn:disabled { cursor: default; opacity: .85; }
+  .opt-btn.correct { border-color: #4caf50; background: #1b3a1e; }
+  .opt-btn.wrong { border-color: #e53935; background: #3a1b1b; }
+  .opt-btn .key { display: inline-block; width: 26px; height: 26px; line-height: 26px; text-align: center; background: #2a3342; border-radius: 50%; font-size: 14px; font-weight: 700; margin-right: 10px; }
+  .q-feedback { min-height: 26px; color: #FFD54A; font-weight: 700; font-size: 16px; margin: 14px 0 4px; }
+  .q-feedback small { display: block; color: #9aa3ad; font-weight: 400; font-size: 14px; margin-top: 4px; }
+  .q-actions { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
+  .q-actions button { cursor: pointer; border: 1px solid #e8b800; background: #FFD54A; color: #222; font-weight: 700; border-radius: 4px; padding: 11px 22px; font-size: 16px; font-family: inherit; }
+  .q-actions button.ghost { background: transparent; color: #FFD54A; border-color: #FFD54A; }
+  .q-actions button:disabled { opacity: .5; cursor: default; }
+  .round-summary { text-align: center; padding: 10px 0 4px; }
+  .round-summary .big { color: #FFD54A; font-size: 26px; font-weight: 800; }
+  .round-summary p { color: #c8cdd4; }
   .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: #0e1116; color: #FFD54A; border: 1px solid #e8b800; border-radius: 8px; padding: 12px 20px; font-weight: 700; font-size: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.35); opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 50; white-space: nowrap; }
   .toast.show { opacity: 1; }
 </style>
@@ -183,30 +216,59 @@
 
 <div class="faq">
 <h1>Earn LGX</h1>
-<p>Straight from the whitepaper, Section 6 (LGX Gaming): a game where you earn LiLGcoin doing daily tasks and playing casino games. This is it — free to play, right in your browser. No wallet, no deposits, nothing to lose. Every task and every win adds to your LGX earned balance.</p>
+<p>Straight from the whitepaper, Section 6 (LGX Gaming): a game where you earn LiLGcoin doing daily tasks and playing casino games — and now, answering crypto trivia. Free to play, right in your browser. No sign-in, no pay to play, nothing to lose. Every right trivia answer earns <strong>1 point = 2 LGX</strong>. When your trivia LGX reaches the minimum, cash out with a QR code scanned in the LiLGcoin Wallet.</p>
 
 <div class="earn-balance">
-  <div class="label">Your LGX earned</div>
-  <div class="total"><span>&#8370;</span> <span id="balance">0</span></div>
-  <div class="sub">Today: <strong id="todayEarned">+0 LGX</strong> &nbsp;&middot;&nbsp; Day streak: <strong id="streak">0</strong></div>
+  <div class="label">Your cashout LGX — from trivia</div>
+  <div class="total"><span>&#8370;</span> <span id="triviaLgx">0</span></div>
+  <div class="sub">Trivia points: <strong id="triviaPoints">0</strong> &nbsp;&middot;&nbsp; 1 point = 2 LGX &nbsp;&middot;&nbsp; Rounds played: <strong id="triviaRounds">0</strong></div>
+  <div class="sub">Fun points (tasks + games): <strong id="funPoints">0</strong> &nbsp;&middot;&nbsp; Day streak: <strong id="streak">0</strong></div>
 </div>
 
-<div class="faucet-card" id="faucetCard">
-  <div class="label">Daily Faucet — real LGX</div>
-  <h3>🚰 Claim real LGX, once a day</h3>
-  <p>The old-school Bitcoin faucet, LiLGcoin style. Connect your wallet and claim a fixed amount of real LGX every 24 hours, until the pool runs out. You pay the small BSC gas fee for the claim — the LGX itself is free.</p>
-  <div class="sub">Pool: <strong id="poolBalance">…</strong> &nbsp;·&nbsp; Daily claim: <strong id="dailyClaim">…</strong> &nbsp;·&nbsp; Next claim: <strong id="nextClaim">…</strong></div>
-  <button class="btn ghost" id="connectBtn">Connect wallet</button>
-  <button class="btn" id="claimBtn" disabled>Claim LGX</button>
-  <div class="status" id="faucetStatus">Faucet contract deploying soon — check back.</div>
+<div class="cashout-card" id="cashoutCard">
+  <div class="label">Cash out — real LGX</div>
+  <h3>📱 Scan. Claim. Done.</h3>
+  <p>When your trivia LGX hits the minimum, get your QR code and scan it with the LiLGcoin Wallet — the LGX goes straight into your wallet. Only the LiLGcoin Wallet can use it.</p>
+  <div class="sub">Minimum cashout: <strong id="minCashout">100 LGX</strong> &nbsp;·&nbsp; Your balance: <strong id="cashoutBalance">0 LGX</strong></div>
+  <div class="progress"><div class="fill" id="cashoutFill"></div></div>
+  <div class="sub" id="cashoutProgress">0 of 100 LGX to the minimum</div>
+  <div class="qr-box" id="qrBox">Your QR code appears here once cashout is live.</div>
+  <button class="btn" id="cashoutBtn" disabled>Get my QR code</button>
+  <div class="status" id="cashoutStatus">QR cashout is being built — the claim contract and signing server come next. Keep earning trivia LGX in the meantime; your balance is saved on this device.</div>
+</div>
+
+<h2>LGX Trivia</h2>
+<p>Ten questions a round, A/B/C/D multiple choice. Pick a topic or play them all mixed. Every right answer is <strong>1 point = 2 LGX</strong> toward your cashout. <span id="bankCount">Loading the question bank…</span></p>
+<div class="trivia-card" id="triviaCard">
+  <h3>🧠 Crypto Trivia</h3>
+  <p>Eight topics, one brain. Medium questions with hard ones mixed in — the hard ones still pay the same 2 LGX, they just make you work for it.</p>
+  <div class="cat-grid" id="catGrid"></div>
+  <div id="quizArea" style="display:none">
+    <div class="q-meta"><span id="qCount">Question 1 of 10</span><span class="diff" id="qDiff">Medium</span></div>
+    <div class="q-text" id="qText"></div>
+    <div class="opt-list" id="optList"></div>
+    <div class="q-feedback" id="qFeedback"></div>
+    <div class="q-actions">
+      <button id="nextBtn" disabled>Next question</button>
+      <button class="ghost" id="quitBtn">Change topic</button>
+    </div>
+  </div>
+  <div class="round-summary" id="roundSummary" style="display:none">
+    <div class="big" id="summaryScore"></div>
+    <p id="summaryText"></p>
+    <div class="q-actions">
+      <button id="againBtn">Play again</button>
+      <button class="ghost" id="summaryQuitBtn">Change topic</button>
+    </div>
+  </div>
 </div>
 
 <h2>Daily tasks</h2>
-<p>New tasks every day. Finish one, claim your LGX. Tasks reset at midnight.</p>
+<p>New tasks every day. Finish one, claim your fun points. Tasks reset at midnight.</p>
 <div class="task-list" id="taskList"></div>
 
 <h2>Casino games</h2>
-<p>Free spins, free rolls, free flips — every play earns. There is no way to lose your balance here: even a miss still pays a little.</p>
+<p>Free spins, free rolls, free flips — every play earns fun points. There is no way to lose your balance here: even a miss still pays a little.</p>
 <div class="casino-grid">
   <div class="casino-card">
     <h3>LGX Slots</h3>
@@ -241,7 +303,7 @@
   </div>
 </div>
 
-<p class="earn-note">Your LGX earned balance is saved on this device only — it is in-game points, not on-chain LGX. Real LGX is bought and sold on the <a href="buy-lgx.html">Buy</a> and <a href="sell-lgx.html">Sell</a> pages. No wallet or sign-up needed to play. New here? The <a href="faq.html">FAQ</a> explains LiLGcoin, and <a href="game.html">LGX Coin Catch</a> is the first game on the site.</p>
+<p class="earn-note">Your trivia LGX is saved on this device only until the QR cashout goes live — then it becomes real on-chain LGX in your LiLGcoin Wallet. Daily tasks and casino games earn fun points on this device (in-game points, not on-chain LGX). Real LGX is bought and sold on the <a href="buy-lgx.html">Buy</a> and <a href="sell-lgx.html">Sell</a> pages. No wallet or sign-up needed to play. New here? The <a href="faq.html">FAQ</a> explains LiLGcoin, and <a href="game.html">LGX Coin Catch</a> is the first game on the site.</p>
 </div>
 <div class="toast" id="toast"></div>
 <footer>
@@ -295,10 +357,58 @@
 </footer>
 <script>
 (function () {
-  var balanceEl = document.getElementById('balance');
-  var todayEl = document.getElementById('todayEarned');
-  var streakEl = document.getElementById('streak');
+  // ---- Config: change these to tune the game ----
+  var ROUND_SIZE = 10;          // questions per round
+  var LGX_PER_POINT = 2;        // 1 point = 2 LGX
+  var MIN_CASHOUT = 100;        // LGX needed to cash out
+  var HARD_SHARE = 0.25;        // target share of hard questions in a round
+  var BANK_URL = 'trivia-questions.json';
+  var CASHOUT_LIVE = false;     // flips true when the claim contract + signing server are live
+  var CASHOUT_SERVER = '';      // signing-server URL for voucher requests (set when live)
+
+  var TOPICS = {
+    lgx:  { name: 'LiLGcoin (LGX)', desc: 'The coin, the team, the whitepaper' },
+    btc:  { name: 'Bitcoin', desc: 'Protocol, BIPs, mining, cryptography' },
+    bnb:  { name: 'Binance Ecosystem', desc: 'Binance CEX, BNB Chain, opBNB, Greenfield' },
+    defi: { name: 'DeFi & DEXs', desc: 'AMMs, lending, yield, MEV' },
+    sec:  { name: 'Crypto Security & Scams', desc: 'Exploits, wallet hygiene, auditing' },
+    hist: { name: 'Crypto History & Moments', desc: 'Hacks, forks, milestones, market events' },
+    meme: { name: 'Meme Coins & Community', desc: 'DOGE, SHIB, PEPE, FLOKI, tokenomics' },
+    sc:   { name: 'Smart Contracts & L1/L2s', desc: 'EVM, Solidity, consensus, rollups' }
+  };
+  var TOPIC_ORDER = ['lgx', 'btc', 'bnb', 'defi', 'sec', 'hist', 'meme', 'sc'];
+
+  // Small inline fallback so the game still works if the question bank file fails to load.
+  var FALLBACK_BANK = [
+    { id: 'fb-lgx-1', t: 'lgx', d: 'medium', q: 'On which blockchain does LiLGcoin (LGX) run?', o: ['Ethereum', 'BNB Smart Chain', 'Solana', 'Cardano'], a: 1, e: 'LGX is a BEP-20 token on BNB Smart Chain.' },
+    { id: 'fb-btc-1', t: 'btc', d: 'medium', q: 'What is the maximum supply of Bitcoin?', o: ['10 million', '21 million', '100 million', 'Unlimited'], a: 1, e: 'Bitcoin is capped at 21 million coins.' },
+    { id: 'fb-bnb-1', t: 'bnb', d: 'medium', q: 'What is the native token of BNB Chain?', o: ['BNB', 'CAKE', 'BUSD', 'TWT'], a: 0, e: 'BNB is the native token of BNB Chain.' },
+    { id: 'fb-defi-1', t: 'defi', d: 'medium', q: 'What does AMM stand for?', o: ['Automated Market Maker', 'Advanced Money Manager', 'Asset Management Module', 'Anonymous Mining Machine'], a: 0, e: 'AMMs let people trade against a liquidity pool instead of an order book.' },
+    { id: 'fb-sec-1', t: 'sec', d: 'medium', q: 'What should you NEVER share with anyone?', o: ['Your public wallet address', 'Your seed / recovery phrase', 'Your favorite coin', 'Your transaction history'], a: 1, e: 'Anyone with your seed phrase controls your wallet.' },
+    { id: 'fb-hist-1', t: 'hist', d: 'medium', q: 'How many BTC did Laszlo Hanyecz pay for two pizzas in 2010?', o: ['100 BTC', '1,000 BTC', '10,000 BTC', '100,000 BTC'], a: 2, e: 'Bitcoin Pizza Day: 10,000 BTC for two pizzas, May 22, 2010.' },
+    { id: 'fb-meme-1', t: 'meme', d: 'medium', q: 'Which dog breed is the face of Dogecoin?', o: ['Husky', 'Shiba Inu', 'Corgi', 'Poodle'], a: 1, e: 'DOGE is based on the Shiba Inu "Doge" meme.' },
+    { id: 'fb-sc-1', t: 'sc', d: 'medium', q: 'What language are most Ethereum smart contracts written in?', o: ['Python', 'Rust', 'Solidity', 'JavaScript'], a: 2, e: 'Solidity is the main language for EVM smart contracts.' }
+  ];
+
+  // ---- Shared helpers ----
   var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+  }
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  // ---- Fun points store (daily tasks + casino games) — in-game points only ----
   var store = {};
   try { store = JSON.parse(localStorage.getItem('lgxEarn') || '{}'); } catch (e) { store = {}; }
   function todayKey() {
@@ -319,28 +429,83 @@
   if (typeof store.todayEarned !== 'number') store.todayEarned = 0;
   if (typeof store.streak !== 'number') store.streak = 0;
   if (typeof store.lastCheckin !== 'string') store.lastCheckin = '';
-  function save() {
+  function saveFun() {
     try { localStorage.setItem('lgxEarn', JSON.stringify(store)); } catch (e) {}
   }
-  function render() {
-    balanceEl.textContent = store.balance.toLocaleString();
-    todayEl.textContent = '+' + store.todayEarned.toLocaleString() + ' LGX';
-    streakEl.textContent = store.streak;
-  }
-  var toastTimer = null;
-  function toast(msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
-  }
-  function award(n, msg) {
-    store.balance += n;
-    store.todayEarned += n;
-    save(); render();
-    toast('+' + n + ' LGX — ' + msg);
+
+  // ---- Trivia store — the cashout balance ----
+  var trivia = {};
+  try { trivia = JSON.parse(localStorage.getItem('lgxTrivia') || '{}'); } catch (e) { trivia = {}; }
+  if (typeof trivia.points !== 'number') trivia.points = 0;
+  if (typeof trivia.rounds !== 'number') trivia.rounds = 0;
+  if (typeof trivia.correct !== 'number') trivia.correct = 0;
+  if (!Array.isArray(trivia.seen)) trivia.seen = [];
+  function triviaLgx() { return trivia.points * LGX_PER_POINT; }
+  function saveTrivia() {
+    try { localStorage.setItem('lgxTrivia', JSON.stringify(trivia)); } catch (e) {}
   }
 
+  // ---- Balance + cashout rendering ----
+  var triviaLgxEl = document.getElementById('triviaLgx');
+  var triviaPointsEl = document.getElementById('triviaPoints');
+  var triviaRoundsEl = document.getElementById('triviaRounds');
+  var funPointsEl = document.getElementById('funPoints');
+  var streakEl = document.getElementById('streak');
+  function renderBalance() {
+    triviaLgxEl.textContent = triviaLgx().toLocaleString();
+    triviaPointsEl.textContent = trivia.points.toLocaleString();
+    triviaRoundsEl.textContent = trivia.rounds;
+    funPointsEl.textContent = store.balance.toLocaleString();
+    streakEl.textContent = store.streak;
+  }
+  var cashoutBalanceEl = document.getElementById('cashoutBalance');
+  var cashoutFillEl = document.getElementById('cashoutFill');
+  var cashoutProgressEl = document.getElementById('cashoutProgress');
+  var cashoutBtn = document.getElementById('cashoutBtn');
+  var cashoutStatusEl = document.getElementById('cashoutStatus');
+  var minCashoutEl = document.getElementById('minCashout');
+  function renderCashout() {
+    var bal = triviaLgx();
+    minCashoutEl.textContent = MIN_CASHOUT + ' LGX';
+    cashoutBalanceEl.textContent = bal.toLocaleString() + ' LGX';
+    var pct = Math.min(100, Math.round(bal / MIN_CASHOUT * 100));
+    cashoutFillEl.style.width = pct + '%';
+    cashoutProgressEl.textContent = bal.toLocaleString() + ' of ' + MIN_CASHOUT + ' LGX to the minimum';
+    if (!CASHOUT_LIVE) {
+      cashoutBtn.disabled = true;
+      if (bal < MIN_CASHOUT) {
+        cashoutStatusEl.textContent = 'QR cashout is being built — the claim contract and signing server come next. You need ' + (MIN_CASHOUT - bal) + ' more LGX to reach the minimum. Keep playing trivia; your balance is saved on this device.';
+      } else {
+        cashoutStatusEl.textContent = 'You hit the minimum! QR cashout is being built — the claim contract and signing server come next. Your ' + bal + ' LGX is saved on this device and will be ready to cash out when it goes live.';
+      }
+    } else {
+      cashoutBtn.disabled = bal < MIN_CASHOUT;
+      cashoutStatusEl.textContent = bal >= MIN_CASHOUT
+        ? 'You reached the minimum — tap the button to get your QR code, then scan it with the LiLGcoin Wallet.'
+        : 'You need ' + (MIN_CASHOUT - bal) + ' more LGX to reach the minimum.';
+    }
+  }
+  cashoutBtn.addEventListener('click', function () {
+    if (!CASHOUT_LIVE) return;
+    // Wired up when the signing server goes live: request a signed voucher,
+    // render it as a QR code in #qrBox. Nothing is faked before then.
+    cashoutStatusEl.textContent = 'Requesting your cashout QR code…';
+  });
+
+  function awardFun(n, msg) {
+    store.balance += n;
+    store.todayEarned += n;
+    saveFun(); renderBalance();
+    toast('+' + n + ' fun points — ' + msg);
+  }
+  function awardTriviaPoint() {
+    trivia.points += 1;
+    trivia.correct += 1;
+    saveTrivia(); renderBalance(); renderCashout();
+    toast('+1 point = +2 LGX — nice one!');
+  }
+
+  // ---- Daily tasks (unchanged) ----
   var TASKS = [
     { id: 'checkin', icon: '📅', name: 'Daily check-in', desc: 'Come back every day and claim your bonus.', reward: 25, action: 'claim' },
     { id: 'catch', icon: '👛', name: 'Play LGX Coin Catch', desc: 'Play a round of the first LGX game.', reward: 10, action: 'go', href: 'game.html' },
@@ -357,7 +522,7 @@
     var btnLabel = done ? 'Done ✓' : (t.action === 'claim' ? 'Claim' : 'Go');
     row.innerHTML = '<div class="icon">' + t.icon + '</div>' +
       '<div class="body"><div class="name">' + t.name + '</div><div class="desc">' + t.desc + '</div></div>' +
-      '<div class="reward">+' + t.reward + ' LGX</div>';
+      '<div class="reward">+' + t.reward + ' pts</div>';
     var btn = document.createElement('button');
     btn.textContent = btnLabel;
     btn.disabled = done;
@@ -370,7 +535,7 @@
         else if (store.lastCheckin !== todayKey()) store.streak = 1;
         store.lastCheckin = todayKey();
       }
-      award(t.reward, t.name);
+      awardFun(t.reward, t.name);
       row.classList.add('done');
       btn.textContent = 'Done ✓';
       btn.disabled = true;
@@ -382,6 +547,7 @@
     listEl.appendChild(row);
   });
 
+  // ---- Casino games (unchanged, fun points) ----
   var SYMBOLS = ['\u20B2', '\u2605', '\u25C6', '\u2665', '7'];
   var spinBtn = document.getElementById('spinBtn');
   var slotsResult = document.getElementById('slotsResult');
@@ -399,15 +565,15 @@
         var win;
         if (final[0] === final[1] && final[1] === final[2]) {
           win = final[0] === '7' ? 100 : (final[0] === '\u20B2' ? 75 : 50);
-          slotsResult.textContent = 'Jackpot! Three ' + final[0] + 's — +' + win + ' LGX';
+          slotsResult.textContent = 'Jackpot! Three ' + final[0] + 's — +' + win + ' pts';
         } else if (final[0] === final[1] || final[1] === final[2] || final[0] === final[2]) {
           win = 15;
-          slotsResult.textContent = 'Two match — +' + win + ' LGX';
+          slotsResult.textContent = 'Two match — +' + win + ' pts';
         } else {
           win = 5;
-          slotsResult.textContent = 'No match — still +5 LGX for playing';
+          slotsResult.textContent = 'No match — still +5 pts for playing';
         }
-        award(win, 'LGX Slots');
+        awardFun(win, 'LGX Slots');
         spinBtn.disabled = false;
       }
     }, 70);
@@ -427,11 +593,11 @@
         var roll = 1 + Math.floor(Math.random() * 6);
         diceFace.textContent = roll;
         var win, msg;
-        if (roll === 6) { win = 50; msg = 'Six! +50 LGX'; }
-        else if (roll >= 4) { win = 20; msg = 'Rolled a ' + roll + ' — +20 LGX'; }
-        else { win = 5; msg = 'Rolled a ' + roll + ' — still +5 LGX'; }
+        if (roll === 6) { win = 50; msg = 'Six! +50 pts'; }
+        else if (roll >= 4) { win = 20; msg = 'Rolled a ' + roll + ' — +20 pts'; }
+        else { win = 5; msg = 'Rolled a ' + roll + ' — still +5 pts'; }
         diceResult.textContent = msg;
-        award(win, 'Dice Roll');
+        awardFun(win, 'Dice Roll');
         diceBtn.disabled = false;
       }
     }, 70);
@@ -439,11 +605,9 @@
 
   var coinFace = document.getElementById('coinFace');
   var coinResult = document.getElementById('coinResult');
-  var pick = null;
   var headsBtn = document.getElementById('pickHeads');
   var tailsBtn = document.getElementById('pickTails');
   function flip(choice) {
-    pick = choice;
     headsBtn.classList.toggle('picked', choice === 'H');
     tailsBtn.classList.toggle('picked', choice === 'T');
     headsBtn.disabled = true; tailsBtn.disabled = true;
@@ -457,8 +621,8 @@
         coinFace.textContent = landed;
         var right = landed === choice;
         var win = right ? 30 : 5;
-        coinResult.textContent = (landed === 'H' ? 'Heads' : 'Tails') + ' — ' + (right ? 'you called it! +30 LGX' : 'wrong call — still +5 LGX');
-        award(win, 'Coin Flip');
+        coinResult.textContent = (landed === 'H' ? 'Heads' : 'Tails') + ' — ' + (right ? 'you called it! +30 pts' : 'wrong call — still +5 pts');
+        awardFun(win, 'Coin Flip');
         headsBtn.disabled = false; tailsBtn.disabled = false;
         headsBtn.classList.remove('picked'); tailsBtn.classList.remove('picked');
       }
@@ -467,120 +631,187 @@
   headsBtn.addEventListener('click', function () { flip('H'); });
   tailsBtn.addEventListener('click', function () { flip('T'); });
 
-  render();
-  save();
-})();
-</script>
-<script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
-<script>
-(function () {
-  // Fill this in once the faucet contract is deployed (see contracts/README.md).
-  var FAUCET_ADDRESS = "";
-  var LGX_DECIMALS = 16;
-  var FAUCET_ABI = [
-    "function claim()",
-    "function poolBalance() view returns (uint256)",
-    "function claimAmount() view returns (uint256)",
-    "function nextClaimAt(address user) view returns (uint256)",
-    "function lastClaim(address user) view returns (uint256)"
-  ];
-  var poolEl = document.getElementById('poolBalance');
-  var dailyEl = document.getElementById('dailyClaim');
-  var nextEl = document.getElementById('nextClaim');
-  var statusEl = document.getElementById('faucetStatus');
-  var connectBtn = document.getElementById('connectBtn');
-  var claimBtn = document.getElementById('claimBtn');
-  var provider = null, signer = null, faucet = null, account = null;
+  // ---- Trivia ----
+  var bank = FALLBACK_BANK.slice();
+  var bankLoaded = false;
+  var catGrid = document.getElementById('catGrid');
+  var bankCountEl = document.getElementById('bankCount');
+  var quizArea = document.getElementById('quizArea');
+  var roundSummary = document.getElementById('roundSummary');
+  var qCountEl = document.getElementById('qCount');
+  var qDiffEl = document.getElementById('qDiff');
+  var qTextEl = document.getElementById('qText');
+  var optListEl = document.getElementById('optList');
+  var qFeedbackEl = document.getElementById('qFeedback');
+  var nextBtn = document.getElementById('nextBtn');
+  var quitBtn = document.getElementById('quitBtn');
+  var summaryScoreEl = document.getElementById('summaryScore');
+  var summaryTextEl = document.getElementById('summaryText');
 
-  function fmt(v) {
-    try { return Number(window.ethers.utils.formatUnits(v, LGX_DECIMALS)).toLocaleString(); }
-    catch (e) { return '…'; }
+  function countByTopic() {
+    var counts = {};
+    TOPIC_ORDER.forEach(function (k) { counts[k] = 0; });
+    bank.forEach(function (q) { if (counts[q.t] !== undefined) counts[q.t]++; });
+    return counts;
   }
-  function fmtTime(ts) {
-    var now = Math.floor(Date.now() / 1000);
-    if (!ts || ts <= now) return 'ready now';
-    var s = ts - now, h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
-    if (h > 0) return 'in ' + h + 'h ' + m + 'm';
-    return 'in ' + m + 'm';
+  function renderCats() {
+    var counts = countByTopic();
+    catGrid.innerHTML = '';
+    var total = bank.length;
+    bankCountEl.textContent = total.toLocaleString() + ' questions live in the bank — growing to 5,000.';
+    TOPIC_ORDER.forEach(function (key) {
+      var b = document.createElement('button');
+      b.className = 'cat-btn';
+      b.innerHTML = TOPICS[key].name + '<small>' + counts[key] + ' questions · ' + TOPICS[key].desc + '</small>';
+      b.addEventListener('click', function () { startRound(key); });
+      catGrid.appendChild(b);
+    });
+    var mix = document.createElement('button');
+    mix.className = 'cat-btn';
+    mix.innerHTML = 'Mixed — all topics<small>' + total + ' questions · a bit of everything</small>';
+    mix.addEventListener('click', function () { startRound('mixed'); });
+    catGrid.appendChild(mix);
   }
-  async function refresh() {
-    if (!faucet) return;
-    try {
-      var pool = await faucet.poolBalance();
-      var amt = await faucet.claimAmount();
-      poolEl.textContent = fmt(pool) + ' LGX';
-      dailyEl.textContent = fmt(amt) + ' LGX';
-      document.getElementById('claimBtn').textContent = 'Claim ' + fmt(amt) + ' LGX';
-      if (account) {
-        var next = await faucet.nextClaimAt(account);
-        nextEl.textContent = fmtTime(Number(next));
-        claimBtn.disabled = Number(next) > Math.floor(Date.now() / 1000);
-      } else {
-        nextEl.textContent = 'connect wallet to check';
-      }
-    } catch (e) { statusEl.textContent = 'Could not read the faucet — try again in a moment.'; }
+
+  var roundQs = [];
+  var roundIdx = 0;
+  var roundScore = 0;
+  var roundTopic = 'mixed';
+  var answered = false;
+
+  function pickRoundQs(topic) {
+    var pool = topic === 'mixed' ? bank.slice() : bank.filter(function (q) { return q.t === topic; });
+    if (!pool.length) return [];
+    var seenSet = {};
+    trivia.seen.forEach(function (id) { seenSet[id] = true; });
+    var fresh = pool.filter(function (q) { return !seenSet[q.id]; });
+    var use = fresh.length >= ROUND_SIZE ? fresh : pool.slice();
+    var hard = shuffle(use.filter(function (q) { return q.d === 'hard'; }));
+    var med = shuffle(use.filter(function (q) { return q.d !== 'hard'; }));
+    var wantHard = Math.min(hard.length, Math.round(ROUND_SIZE * HARD_SHARE));
+    var picked = shuffle(hard.slice(0, wantHard).concat(med)).slice(0, ROUND_SIZE);
+    if (picked.length < ROUND_SIZE) {
+      var rest = shuffle(use.filter(function (q) { return picked.indexOf(q) === -1; }));
+      picked = picked.concat(rest).slice(0, ROUND_SIZE);
+    }
+    return shuffle(picked);
   }
-  async function connect() {
-    if (!window.ethereum) {
-      statusEl.textContent = 'No wallet found — install MetaMask or open this page in Trust Wallet.';
+  function markSeen(id) {
+    if (trivia.seen.indexOf(id) === -1) {
+      trivia.seen.push(id);
+      if (trivia.seen.length > 500) trivia.seen = trivia.seen.slice(-500);
+      saveTrivia();
+    }
+  }
+  function startRound(topic) {
+    roundTopic = topic;
+    roundQs = pickRoundQs(topic);
+    if (!roundQs.length) {
+      toast('No questions in that topic yet — try Mixed.');
       return;
     }
-    try {
-      provider = new window.ethers.providers.Web3Provider(window.ethereum);
-      await provider.send('eth_requestAccounts', []);
-      var net = await provider.getNetwork();
-      if (net.chainId !== 56) {
-        try {
-          await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x38' }] });
-        } catch (e) {
-          statusEl.textContent = 'Please switch your wallet to BNB Smart Chain (chain 56).';
-          return;
-        }
-      }
-      signer = provider.getSigner();
-      account = await signer.getAddress();
-      faucet = new window.ethers.Contract(FAUCET_ADDRESS, FAUCET_ABI, signer);
-      connectBtn.textContent = 'Connected: ' + account.slice(0, 6) + '…' + account.slice(-4);
-      statusEl.textContent = 'Wallet connected. One claim every 24 hours — you pay the small gas fee.';
-      refresh();
-    } catch (e) { statusEl.textContent = 'Wallet connection was not completed.'; }
+    roundIdx = 0;
+    roundScore = 0;
+    roundSummary.style.display = 'none';
+    quizArea.style.display = 'block';
+    showQuestion();
+    document.getElementById('triviaCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
-  connectBtn.addEventListener('click', connect);
-  claimBtn.addEventListener('click', async function () {
-    if (!faucet || !account) { statusEl.textContent = 'Connect your wallet first.'; return; }
-    claimBtn.disabled = true;
-    statusEl.textContent = 'Sending your claim — confirm it in your wallet…';
-    try {
-      var tx = await faucet.claim();
-      statusEl.textContent = 'Claim sent — waiting for confirmation…';
-      await tx.wait();
-      statusEl.textContent = 'Claimed! Check your wallet — the LGX is yours.';
-      refresh();
-    } catch (e) {
-      statusEl.textContent = 'Claim did not go through — you may have already claimed today, or the pool is empty.';
-      refresh();
+  function showQuestion() {
+    var q = roundQs[roundIdx];
+    answered = false;
+    qCountEl.textContent = 'Question ' + (roundIdx + 1) + ' of ' + roundQs.length + (roundTopic === 'mixed' ? ' · Mixed' : ' · ' + TOPICS[roundTopic].name);
+    qDiffEl.textContent = q.d === 'hard' ? 'Hard' : 'Medium';
+    qDiffEl.className = 'diff' + (q.d === 'hard' ? ' hard' : '');
+    qTextEl.textContent = q.q;
+    qFeedbackEl.innerHTML = '';
+    nextBtn.disabled = true;
+    nextBtn.textContent = roundIdx === roundQs.length - 1 ? 'See my score' : 'Next question';
+    optListEl.innerHTML = '';
+    var keys = ['A', 'B', 'C', 'D'];
+    q.o.forEach(function (opt, i) {
+      var b = document.createElement('button');
+      b.className = 'opt-btn';
+      b.innerHTML = '<span class="key">' + keys[i] + '</span>' + opt;
+      b.addEventListener('click', function () { answer(i, b); });
+      optListEl.appendChild(b);
+    });
+    markSeen(q.id);
+  }
+  function answer(i, btn) {
+    if (answered) return;
+    answered = true;
+    var q = roundQs[roundIdx];
+    var btns = optListEl.querySelectorAll('.opt-btn');
+    btns.forEach(function (b) { b.disabled = true; });
+    if (i === q.a) {
+      btn.classList.add('correct');
+      roundScore++;
+      awardTriviaPoint();
+      qFeedbackEl.innerHTML = 'Correct! +1 point = +2 LGX' + (q.e ? '<small>' + q.e + '</small>' : '');
+    } else {
+      btn.classList.add('wrong');
+      btns[q.a].classList.add('correct');
+      qFeedbackEl.innerHTML = 'Not quite — the answer was ' + ['A', 'B', 'C', 'D'][q.a] + '.' + (q.e ? '<small>' + q.e + '</small>' : '');
+    }
+    nextBtn.disabled = false;
+  }
+  nextBtn.addEventListener('click', function () {
+    if (roundIdx < roundQs.length - 1) {
+      roundIdx++;
+      showQuestion();
+    } else {
+      endRound();
     }
   });
-  if (!FAUCET_ADDRESS) {
-    poolEl.textContent = '…';
-    dailyEl.textContent = '…';
-    nextEl.textContent = '…';
-    connectBtn.disabled = true;
-    claimBtn.disabled = true;
-    statusEl.textContent = 'Faucet contract deploying soon — check back.';
-  } else if (typeof window.ethers === 'undefined') {
-    statusEl.textContent = 'Wallet library did not load — check your connection and refresh.';
-  } else {
-    // Read-only provider so the pool balance shows even before connecting a wallet.
-    provider = new window.ethers.providers.JsonRpcProvider('https://bsc-dataseed.binance.org/');
-    faucet = new window.ethers.Contract(FAUCET_ADDRESS, FAUCET_ABI, provider);
-    statusEl.textContent = 'Connect your wallet to claim your daily LGX.';
-    refresh();
+  function endRound() {
+    trivia.rounds += 1;
+    saveTrivia();
+    quizArea.style.display = 'none';
+    roundSummary.style.display = 'block';
+    summaryScoreEl.textContent = roundScore + ' / ' + roundQs.length + ' right';
+    summaryTextEl.textContent = 'That round earned you ' + (roundScore * LGX_PER_POINT) + ' LGX. Your cashout balance is now ' + triviaLgx().toLocaleString() + ' LGX — ' + (triviaLgx() >= MIN_CASHOUT ? 'you hit the minimum!' : (MIN_CASHOUT - triviaLgx()) + ' LGX to go.');
+    renderBalance();
+    renderCashout();
   }
-  if (window.ethereum) {
-    window.ethereum.on('accountsChanged', function () { location.reload(); });
-    window.ethereum.on('chainChanged', function () { location.reload(); });
+  function quitRound() {
+    quizArea.style.display = 'none';
+    roundSummary.style.display = 'none';
   }
+  quitBtn.addEventListener('click', quitRound);
+  document.getElementById('againBtn').addEventListener('click', function () { startRound(roundTopic); });
+  document.getElementById('summaryQuitBtn').addEventListener('click', quitRound);
+
+  // Load the bank, then render the topic grid.
+  function loadBank() {
+    renderCats();
+    fetch(BANK_URL).then(function (r) {
+      if (!r.ok) throw new Error('bank not found');
+      return r.json();
+    }).then(function (data) {
+      var qs = Array.isArray(data) ? data : data.questions;
+      if (Array.isArray(qs) && qs.length) {
+        var seenIds = {};
+        bank = [];
+        qs.forEach(function (q) {
+          if (q && q.id && !seenIds[q.id] && TOPICS[q.t] && Array.isArray(q.o) && q.o.length === 4 && typeof q.a === 'number') {
+            seenIds[q.id] = true;
+            bank.push(q);
+          }
+        });
+        bankLoaded = bank.length > FALLBACK_BANK.length;
+      }
+      renderCats();
+    }).catch(function () {
+      bankCountEl.textContent = bank.length + ' questions live in the bank — growing to 5,000.';
+    });
+  }
+
+  renderBalance();
+  renderCashout();
+  saveFun();
+  saveTrivia();
+  loadBank();
 })();
 </script>
 </body>
