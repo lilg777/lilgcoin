@@ -192,7 +192,7 @@
 <div class="earn-balance">
   <div class="label">Your cashout LGX — from trivia</div>
   <div class="total"><span>&#8370;</span> <span id="triviaLgx">0</span></div>
-  <div class="sub">Trivia points: <strong id="triviaPoints">0</strong> &nbsp;&middot;&nbsp; 1 point = 2 LGX &nbsp;&middot;&nbsp; Rounds played: <strong id="triviaRounds">0</strong></div>
+  <div class="sub">Trivia points: <strong id="triviaPoints">0</strong> &nbsp;&middot;&nbsp; 1 point = 2 LGX &nbsp;&middot;&nbsp; Correct answers: <strong id="triviaCorrect">0</strong></div>
 </div>
 
 <div class="cashout-card" id="cashoutCard">
@@ -208,30 +208,22 @@
 </div>
 
 <h2>LGX Trivia</h2>
-<p>Ten questions a round, A/B/C/D multiple choice. Questions come out at random from all 9 categories below. Every right answer is <strong>1 point = 2 LGX</strong> toward your cashout. <span id="bankCount">Loading the question bank…</span></p>
+<p>A/B/C/D multiple choice, no limit — questions keep coming as long as you play. Questions come out at random from all 9 categories below. Every right answer is <strong>1 point = 2 LGX</strong> toward your cashout. <span id="bankCount">Loading the question bank…</span></p>
 <div class="trivia-card" id="triviaCard">
   <h3>🧠 Crypto Trivia</h3>
   <p>Nine categories, one brain. Questions come out at random from the whole bank — medium questions with 24 hard ones mixed in. The hard ones still pay the same 2 LGX, they just make you work for it.</p>
   <div id="catPicker">
     <div class="cat-grid" id="catGrid"></div>
-    <button class="btn" id="startBtn">Start a round — 10 random questions</button>
+    <button class="btn" id="startBtn">Start playing</button>
   </div>
   <div id="quizArea" style="display:none">
-    <div class="q-meta"><span id="qCount">Question 1 of 10</span><span class="diff" id="qDiff">Medium</span></div>
+    <div class="q-meta"><span id="qCount">Question 1</span><span class="diff" id="qDiff">Medium</span></div>
     <div class="q-text" id="qText"></div>
     <div class="opt-list" id="optList"></div>
     <div class="q-feedback" id="qFeedback"></div>
     <div class="q-actions">
       <button id="nextBtn" disabled>Next question</button>
       <button class="ghost" id="quitBtn">Back to categories</button>
-    </div>
-  </div>
-  <div class="round-summary" id="roundSummary" style="display:none">
-    <div class="big" id="summaryScore"></div>
-    <p id="summaryText"></p>
-    <div class="q-actions">
-      <button id="againBtn">Play again</button>
-      <button class="ghost" id="summaryQuitBtn">Back to categories</button>
     </div>
   </div>
 </div>
@@ -291,7 +283,6 @@
 <script>
 (function () {
   // ---- Config: change these to tune the game ----
-  var ROUND_SIZE = 10;          // questions per round
   var LGX_PER_POINT = 2;        // 1 point = 2 LGX
   var MIN_CASHOUT = 100;        // LGX needed to cash out
   var BANK_URL = 'trivia-questions.json';
@@ -355,11 +346,11 @@
   // ---- Balance + cashout rendering ----
   var triviaLgxEl = document.getElementById('triviaLgx');
   var triviaPointsEl = document.getElementById('triviaPoints');
-  var triviaRoundsEl = document.getElementById('triviaRounds');
+  var triviaCorrectEl = document.getElementById('triviaCorrect');
   function renderBalance() {
     triviaLgxEl.textContent = triviaLgx().toLocaleString();
     triviaPointsEl.textContent = trivia.points.toLocaleString();
-    triviaRoundsEl.textContent = trivia.rounds;
+    triviaCorrectEl.textContent = trivia.correct.toLocaleString();
   }
   var cashoutBalanceEl = document.getElementById('cashoutBalance');
   var cashoutFillEl = document.getElementById('cashoutFill');
@@ -408,7 +399,6 @@
   var catGrid = document.getElementById('catGrid');
   var bankCountEl = document.getElementById('bankCount');
   var quizArea = document.getElementById('quizArea');
-  var roundSummary = document.getElementById('roundSummary');
   var qCountEl = document.getElementById('qCount');
   var qDiffEl = document.getElementById('qDiff');
   var qTextEl = document.getElementById('qText');
@@ -416,8 +406,6 @@
   var qFeedbackEl = document.getElementById('qFeedback');
   var nextBtn = document.getElementById('nextBtn');
   var quitBtn = document.getElementById('quitBtn');
-  var summaryScoreEl = document.getElementById('summaryScore');
-  var summaryTextEl = document.getElementById('summaryText');
 
   function countByTopic() {
     var counts = {};
@@ -442,23 +430,21 @@
     catGrid.appendChild(mix);
   }
 
-  var roundQs = [];
-  var roundIdx = 0;
-  var roundScore = 0;
+  var queue = [];
+  var currentQ = null;
+  var qNum = 0;
   var answered = false;
   var catPicker = document.getElementById('catPicker');
 
-  function pickRoundQs() {
-    // Random draw from the whole bank, preferring questions not seen yet.
-    // Hard questions are rare by design (24 in the whole pool), so they
-    // show up when drawn.
-    var pool = bank.slice();
-    if (!pool.length) return [];
+  function refillQueue() {
+    // Shuffle the whole bank, preferring questions not seen yet. Hard
+    // questions are rare by design (24 in the whole pool), so they show
+    // up when drawn. When everything has been seen, the bank reshuffles
+    // and play continues — there is no limit on questions.
     var seenSet = {};
     trivia.seen.forEach(function (id) { seenSet[id] = true; });
-    var fresh = pool.filter(function (q) { return !seenSet[q.id]; });
-    var use = fresh.length >= ROUND_SIZE ? fresh : pool.slice();
-    return shuffle(use).slice(0, ROUND_SIZE);
+    var fresh = bank.filter(function (q) { return !seenSet[q.id]; });
+    queue = shuffle(fresh.length ? fresh : bank.slice());
   }
   function markSeen(id) {
     if (trivia.seen.indexOf(id) === -1) {
@@ -467,50 +453,53 @@
       saveTrivia();
     }
   }
-  function startRound() {
-    roundQs = pickRoundQs();
-    if (!roundQs.length) {
+  function startPlaying() {
+    if (!bank.length) {
       toast('No questions loaded yet — try again in a moment.');
       return;
     }
-    roundIdx = 0;
-    roundScore = 0;
-    roundSummary.style.display = 'none';
+    queue = [];
+    qNum = 0;
     catPicker.style.display = 'none';
     quizArea.style.display = 'block';
     showQuestion();
     document.getElementById('triviaCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function showQuestion() {
-    var q = roundQs[roundIdx];
+    if (!queue.length) refillQueue();
+    if (!queue.length) {
+      toast('No questions loaded yet — try again in a moment.');
+      return;
+    }
+    currentQ = queue.shift();
+    qNum++;
     answered = false;
-    qCountEl.textContent = 'Question ' + (roundIdx + 1) + ' of ' + roundQs.length;
-    qDiffEl.textContent = q.d === 'hard' ? 'Hard' : 'Medium';
-    qDiffEl.className = 'diff' + (q.d === 'hard' ? ' hard' : '');
-    qTextEl.textContent = q.q;
+    qCountEl.textContent = 'Question ' + qNum;
+    qDiffEl.textContent = currentQ.d === 'hard' ? 'Hard' : 'Medium';
+    qDiffEl.className = 'diff' + (currentQ.d === 'hard' ? ' hard' : '');
+    qTextEl.textContent = currentQ.q;
     qFeedbackEl.innerHTML = '';
     nextBtn.disabled = true;
-    nextBtn.textContent = roundIdx === roundQs.length - 1 ? 'See my score' : 'Next question';
+    nextBtn.textContent = 'Next question';
     optListEl.innerHTML = '';
     var keys = ['A', 'B', 'C', 'D'];
-    q.o.forEach(function (opt, i) {
+    currentQ.o.forEach(function (opt, i) {
       var b = document.createElement('button');
       b.className = 'opt-btn';
       b.innerHTML = '<span class="key">' + keys[i] + '</span>' + opt;
       b.addEventListener('click', function () { answer(i, b); });
       optListEl.appendChild(b);
     });
-    markSeen(q.id);
+    markSeen(currentQ.id);
   }
   function answer(i, btn) {
     if (answered) return;
     answered = true;
-    var q = roundQs[roundIdx];
+    var q = currentQ;
     var btns = optListEl.querySelectorAll('.opt-btn');
     btns.forEach(function (b) { b.disabled = true; });
     if (i === q.a) {
       btn.classList.add('correct');
-      roundScore++;
       awardTriviaPoint();
       qFeedbackEl.innerHTML = 'Correct! +1 point = +2 LGX' + (q.e ? '<small>' + q.e + '</small>' : '');
     } else {
@@ -520,33 +509,13 @@
     }
     nextBtn.disabled = false;
   }
-  nextBtn.addEventListener('click', function () {
-    if (roundIdx < roundQs.length - 1) {
-      roundIdx++;
-      showQuestion();
-    } else {
-      endRound();
-    }
-  });
-  function endRound() {
-    trivia.rounds += 1;
-    saveTrivia();
+  nextBtn.addEventListener('click', function () { showQuestion(); });
+  function quitPlaying() {
     quizArea.style.display = 'none';
-    roundSummary.style.display = 'block';
-    summaryScoreEl.textContent = roundScore + ' / ' + roundQs.length + ' right';
-    summaryTextEl.textContent = 'That round earned you ' + (roundScore * LGX_PER_POINT) + ' LGX. Your cashout balance is now ' + triviaLgx().toLocaleString() + ' LGX — ' + (triviaLgx() >= MIN_CASHOUT ? 'you hit the minimum!' : (MIN_CASHOUT - triviaLgx()) + ' LGX to go.');
-    renderBalance();
-    renderCashout();
-  }
-  function quitRound() {
-    quizArea.style.display = 'none';
-    roundSummary.style.display = 'none';
     catPicker.style.display = 'block';
   }
-  quitBtn.addEventListener('click', quitRound);
-  document.getElementById('startBtn').addEventListener('click', function () { startRound(); });
-  document.getElementById('againBtn').addEventListener('click', function () { startRound(); });
-  document.getElementById('summaryQuitBtn').addEventListener('click', quitRound);
+  quitBtn.addEventListener('click', quitPlaying);
+  document.getElementById('startBtn').addEventListener('click', function () { startPlaying(); });
 
   // Load the bank, then render the topic grid.
   function loadBank() {
