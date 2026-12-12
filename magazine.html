@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LiLGcoin Magazine - Issue 1: When Everything Else Goes Down</title>
+<meta name="description" content="LiLGcoin Magazine Issue 1 (December 2026): origins, technical mechanics, early economic theory, and real-world resilience. PDF $5, physical copy $20 coming soon, paid in LGX. No hype, no referrals.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LiLGcoin Magazine">
+<meta property="og:title" content="LiLGcoin Magazine - Issue 1: When Everything Else Goes Down">
+<meta property="og:description" content="24 pages: origins, technical mechanics, early economic theory, and real-world resilience. PDF $5 in LGX, physical copy $20 coming soon. No hype, no referrals.">
+<meta property="og:url" content="https://lilgcoin.org/magazine.html">
+<meta property="og:image" content="https://lilgcoin.org/magazine-issue-1-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LiLGcoin Magazine - Issue 1: When Everything Else Goes Down">
+<meta name="twitter:description" content="24 pages: origins, technical mechanics, early economic theory, and real-world resilience. PDF $5 in LGX, physical copy $20 coming soon.">
+<meta name="twitter:image" content="https://lilgcoin.org/magazine-issue-1-cover.jpg">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #fff; color: #333; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; }
+  a { color: #c89300; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  header { border-bottom: 1px solid #e5e5e5; }
+  .nav { max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 28px; padding: 14px 20px; }
+  .nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; color: #333; margin-right: auto; }
+  .nav .brand img { width: 36px; height: 36px; border-radius: 50%; }
+  .nav a { color: #555; font-size: 15px; }
+  .nav a:hover { color: #c89300; }
+
+  .menu-btn { display: none; margin-left: auto; background: none; border: none; cursor: pointer; padding: 8px 4px; }
+  .menu-btn svg { display: block; }
+  .mobile-menu { display: none; background: #0e1116; padding: 6px 20px 22px; }
+  .mobile-menu.open { display: block; }
+  .mobile-menu details { border-bottom: 1px solid #1e242e; }
+  .mobile-menu summary { list-style: none; cursor: pointer; color: #fff; font-size: 19px; padding: 18px 4px; display: flex; align-items: center; justify-content: space-between; }
+  .mobile-menu summary::-webkit-details-marker { display: none; }
+  .mobile-menu summary .chev { width: 10px; height: 10px; border-right: 2px solid #9aa3ad; border-bottom: 2px solid #9aa3ad; transform: rotate(45deg); margin-right: 6px; flex: none; }
+  .mobile-menu details[open] summary .chev { transform: rotate(-135deg); }
+  .mobile-menu .sub a { display: block; color: #c8cdd4; font-size: 17px; padding: 10px 4px 12px 18px; }
+  .mobile-menu .sub a:hover { color: #FFD54A; text-decoration: none; }
+  .mobile-menu > a.direct { display: block; color: #fff; font-size: 19px; padding: 18px 4px; border-bottom: 1px solid #1e242e; }
+  .mobile-menu > a.direct:hover { color: #FFD54A; text-decoration: none; }
+  @media (min-width: 861px) { .mobile-menu { display: none !important; } }
+  @media (max-width: 860px) {
+    .nav > a:not(.brand) { display: none; }
+    .menu-btn { display: block; }
+  }
+  .nav a.active { color: #c89300; font-weight: 700; }
+  .faq { max-width: 760px; margin: 0 auto; padding: 56px 20px 60px; }
+  .faq h1 { font-size: 34px; line-height: 1.25; font-weight: 700; color: #222; text-align: center; margin-bottom: 40px; }
+  .faq h2 { font-size: 24px; color: #222; margin: 36px 0 12px; padding-top: 24px; border-top: 1px solid #eee; }
+  .faq h2:first-of-type { border-top: none; padding-top: 0; }
+  .faq h3 { font-size: 19px; color: #222; margin: 24px 0 6px; }
+  .faq p, .faq li { color: #444; font-size: 17px; }
+  .faq p { margin-bottom: 14px; }
+  .faq ul { padding-left: 22px; }
+  .faq li { margin-bottom: 8px; }
+  code { background: #f5f5f5; border: 1px solid #e0e0e0; border-radius: 6px; padding: 2px 8px; font-size: 14px; word-break: break-all; color: #8a6d00; }
+  footer { border-top: 1px solid #e5e5e5; padding: 30px 20px 44px; text-align: center; }
+  .data-links { display: flex; flex-wrap: wrap; gap: 8px 22px; justify-content: center; margin-bottom: 16px; font-size: 15px; }
+  .footer-cols { display: flex; gap: 24px 32px; max-width: 1100px; margin: 0 auto 28px; text-align: left; padding: 0 20px; }
+  .footer-side { flex: 1; display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+  .footer-col h4 { font-size: 17px; color: #222; margin-bottom: 10px; }
+  .footer-col a { display: block; color: #555; font-size: 15px; margin-bottom: 8px; }
+  .footer-col a:hover { color: #c89300; }
+  footer p { color: #999; font-size: 14px; }
+
+  .masthead { background: #0e1116; color: #fff; text-align: center; padding: 44px 20px 36px; }
+  .masthead img { max-width: 520px; width: 100%; height: auto; display: block; margin: 0 auto 18px; }
+  .masthead p { color: #c8cdd4; font-size: 18px; max-width: 640px; margin: 0 auto; }
+  .masthead p strong { color: #FFD54A; }
+  .issue { max-width: 1100px; margin: 0 auto; padding: 48px 20px; display: flex; flex-wrap: wrap; gap: 40px; justify-content: center; }
+  .issue .cover { flex: 0 1 380px; }
+  .issue .cover img { width: 100%; height: auto; border: 1px solid #e5e5e5; box-shadow: 0 10px 34px rgba(0,0,0,.18); }
+  .issue .buy { flex: 1 1 380px; max-width: 520px; }
+  .issue h1 { font-size: 32px; color: #222; line-height: 1.25; margin-bottom: 6px; }
+  .issue .sub { color: #888; font-size: 16px; margin-bottom: 18px; }
+  .issue .desc { color: #444; font-size: 17px; margin-bottom: 24px; }
+  .choices { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+  .choice { flex: 1 1 200px; border: 2px solid #e5e5e5; border-radius: 8px; padding: 18px; cursor: pointer; background: #fff; text-align: left; font: inherit; }
+  .choice.selected { border-color: #e8b800; background: #fffdf2; }
+  .choice h3 { font-size: 19px; color: #222; margin-bottom: 2px; }
+  .choice .price { font-size: 26px; font-weight: 800; color: #222; }
+  .choice .note { color: #777; font-size: 14px; margin-top: 4px; }
+  .choice:disabled { cursor: default; opacity: .75; }
+  .btn { display: inline-block; background: #FFD54A; color: #222; font-weight: 700; border-radius: 4px; padding: 13px 30px; font-size: 17px; border: 1px solid #e8b800; cursor: pointer; font-family: inherit; }
+  .btn:hover { filter: brightness(1.03); }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .checkout { border: 1px solid #e5e5e5; border-radius: 8px; padding: 22px; margin-top: 8px; display: none; }
+  .checkout.open { display: block; }
+  .checkout .amount { font-size: 24px; font-weight: 800; color: #222; }
+  .checkout code { background: #f5f5f5; border: 1px solid #e0e0e0; border-radius: 6px; padding: 2px 8px; font-size: 14px; word-break: break-all; color: #8a6d00; }
+  .checkout #qr { margin: 16px auto; width: 220px; height: 220px; }
+  .checkout #qr svg, .checkout #qr img, .checkout #qr canvas, .checkout #qr table { width: 220px; height: 220px; }
+  .checkout .status { color: #555; font-size: 15px; margin-top: 12px; }
+  .checkout .err { color: #b3261e; }
+  .checkout input[type=text] { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; margin: 8px 0; font-family: inherit; }
+  .fineprint { color: #888; font-size: 14px; margin-top: 18px; }
+  section { max-width: 1100px; margin: 0 auto; padding: 44px 20px; border-top: 1px solid #eee; }
+  section h2 { font-size: 28px; color: #222; text-align: center; margin-bottom: 18px; }
+  section p, section li { color: #444; font-size: 17px; }
+  section ol { max-width: 640px; margin: 0 auto; padding-left: 22px; }
+  section li { margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a class="brand" href="index.html"><img src="logo.jpg" alt="LiLGcoin logo">LiLGcoin</a>
+    <a href="index.html">Introduction</a>
+    <a href="index.html#buy">Get Started</a>
+    <a href="whitepaper.html">White Paper</a>
+    <a href="price.html">Price</a>
+    <a class="active" href="faq.html">FAQ</a>
+    <a href="https://github.com/lilg777/lilgcoin">GitHub</a>
+    <a href="buy-lgx.html">Buy LGX</a>
+    <a href="magazine.html" class="active">Magazine</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="mobileMenu"><svg width="26" height="18" viewBox="0 0 26 18" fill="none" aria-hidden="true"><path d="M1 1h24M1 9h24M1 17h24" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+<nav class="mobile-menu" id="mobileMenu">
+  <details open>
+    <summary>Introduction <span class="chev"></span></summary>
+    <div class="sub">
+      <a href="individuals.html">Individuals</a>
+      <a href="businesses.html">Businesses</a>
+      <a href="developers.html">Developers</a>
+      <a href="index.html#buy">Getting started</a>
+      <a href="whitepaper.html">White Paper</a>
+    </div>
+  </details>
+  <details>
+    <summary>Resources <span class="chev"></span></summary>
+    <div class="sub">
+      <a href="faq.html">FAQ</a> <a href="glossary.html">Glossary</a>
+      <a href="wallets.html">Choose your wallet</a>
+      <a href="accept-lgx.html">Accept LGX</a>
+      <a href="https://github.com/lilg777/lilgcoin">GitHub</a>
+      <a href="https://bscscan.com/token/0xbec041bc90cae81596df063c3eee4e858fc3903d">BscScan</a>
+    </div>
+  </details>
+  <details>
+    <summary>Participate <span class="chev"></span></summary>
+    <div class="sub">
+      <a href="buy-lgx.html">Buy LGX</a>
+      <a href="sell-lgx.html">Sell LGX</a>
+      <a href="https://github.com/lilg777/lilgcoin">Development</a>
+      <a href="community.html">Community</a>
+      <a href="game.html">LGX Coin Catch</a>
+      <a href="earn-lgx.html">Earn LGX</a>
+      <a href="magazine.html">Magazine</a>
+    </div>
+  </details>
+  <a class="direct" href="price.html">Price</a>
+  <a class="direct" href="faq.html">FAQ</a>
+</nav>
+<script>
+  (function () {
+    var btn = document.getElementById('menuBtn');
+    var menu = document.getElementById('mobileMenu');
+    if (btn && menu) {
+      btn.addEventListener('click', function () {
+        var open = menu.classList.toggle('open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    }
+  })();
+</script>
+
+<div class="masthead">
+  <img src="magazine-logo.png" alt="LiLGcoin Magazine">
+  <p>Stories, analysis, interviews and culture from the LiLGcoin Foundation. <strong>No hype, no referrals.</strong></p>
+</div>
+
+<div class="issue">
+  <div class="cover">
+    <img src="magazine-issue-1-cover.jpg" alt="LiLGcoin Magazine Issue 1 cover - When Everything Else Goes Down">
+  </div>
+  <div class="buy">
+    <h1>Issue 1: When Everything Else Goes Down</h1>
+    <p class="sub">December 2026 &middot; 24 pages</p>
+    <p class="desc">Introducing LiLGcoin&rsquo;s origins, technical mechanics, early economic theory, and real-world resilience &mdash; from the Bitcoin whitepaper to the one pool that carries LGX today, with a center fold, the full 2020&ndash;2026 timeline, the Earn LGX guide, and the wallet feature.</p>
+
+    <div class="choices">
+      <button class="choice selected" id="choicePdf" type="button">
+        <h3>PDF Download</h3>
+        <div class="price">$5</div>
+        <p class="note">Paid in LGX. Download starts as soon as your payment is confirmed on-chain.</p>
+      </button>
+      <button class="choice" id="choicePhysical" type="button" disabled>
+        <h3>Physical Copy</h3>
+        <div class="price">$20</div>
+        <p class="note"><strong>Coming soon.</strong> Print copies are not on sale yet.</p>
+      </button>
+    </div>
+
+    <button class="btn" id="buyBtn" type="button">Buy the PDF with LGX</button>
+    <p class="status" id="storeStatus" style="color:#555;font-size:15px;margin-top:12px"></p>
+
+    <div class="checkout" id="checkout">
+      <p>Send exactly</p>
+      <p class="amount"><span id="amountLgx"></span> LGX</p>
+      <p style="color:#555;font-size:15px">That is $5 worth of LGX at the current pool price (<span id="priceUsd"></span> per LGX). The amount is locked for <span id="countdown">15:00</span>.</p>
+      <div id="qr" aria-label="QR code to pay with LGX"></div>
+      <p style="color:#555;font-size:15px">Scan with your wallet, or send LGX on BNB Smart Chain to:</p>
+      <p><code id="payAddress"></code></p>
+      <p class="status" id="payStatus">Waiting for your payment&hellip; this page checks the chain automatically. Keep it open.</p>
+      <details style="margin-top:14px">
+        <summary style="cursor:pointer;color:#555;font-size:15px">Already paid? Paste your transaction hash</summary>
+        <input type="text" id="txHash" placeholder="0x&hellip;" autocomplete="off">
+        <button class="btn" id="verifyBtn" type="button" style="padding:9px 20px;font-size:15px">Verify payment</button>
+      </details>
+      <div id="downloadBox" style="display:none;margin-top:16px">
+        <p style="color:#222;font-weight:700">Payment confirmed. Your download should start automatically.</p>
+        <p style="color:#555;font-size:15px">Backup link (works 3 times total, including the automatic download &mdash; save the file somewhere safe):</p>
+        <p><a id="downloadLink" href="#" style="word-break:break-all"></a></p>
+      </div>
+    </div>
+
+    <p class="fineprint">The LGX amount moves with the pool price, and the pool is thin &mdash; the price you see here is the price at the moment you start checkout, locked for 15 minutes. If the timer runs out before you pay, start again for a fresh amount. No account, no email: payment on-chain is the receipt.</p>
+  </div>
+</div>
+
+<section>
+  <h2>How buying works</h2>
+  <ol>
+    <li>Choose the PDF. You get an LGX amount equal to $5 at the current pool price, a payment address, and a QR code.</li>
+    <li>Send that amount of LGX from your wallet on BNB Smart Chain. Small swaps get the better rate if you need LGX first &mdash; see <a href="buy-lgx.html">Buy LGX</a>.</li>
+    <li>This page watches the chain. When your payment lands, the PDF downloads automatically and you get a backup link.</li>
+    <li>The backup link works 3 times total per purchase, then it stops. Save your copy.</li>
+  </ol>
+  <p style="text-align:center;margin-top:20px">Physical copies are coming soon at $20, also paid in LGX.</p>
+</section>
+
+<footer>
+  <div class="footer-cols">
+    <div class="footer-side">
+    <div class="footer-col">
+      <h4>Introduction:</h4>
+      <a href="individuals.html">Individuals</a>
+      <a href="businesses.html">Businesses</a>
+      <a href="developers.html">Developers</a>
+      <a href="index.html#buy">Getting started</a>
+      <a href="whitepaper.html">White Paper</a>
+    </div>
+    <div class="footer-col">
+      <h4>Resources:</h4>
+      <a href="faq.html">FAQ</a> <a href="glossary.html">Glossary</a>
+      <a href="wallets.html">Choose your wallet</a>
+      <a href="accept-lgx.html">Accept LGX</a>
+      <a href="https://github.com/lilg777/lilgcoin">GitHub</a>
+      <a href="https://bscscan.com/token/0xbec041bc90cae81596df063c3eee4e858fc3903d">BscScan</a>
+    </div>
+    </div>
+    <div class="footer-side">
+    <div class="footer-col">
+      <h4>Participate:</h4>
+      <a href="buy-lgx.html">Buy LGX</a>
+      <a href="sell-lgx.html">Sell LGX</a>
+      <a href="https://github.com/lilg777/lilgcoin">Development</a>
+      <a href="community.html">Community</a>
+      <a href="game.html">LGX Coin Catch</a>
+      <a href="earn-lgx.html">Earn LGX</a>
+      <a href="magazine.html">Magazine</a>
+    </div>
+    <div class="footer-col">
+      <h4>Other:</h4>
+      <a href="price.html">Price</a>
+      <a href="index.html">About LiLGcoin</a>
+      <a href="mailto:lilgcoinx@gmail.com">Contact</a>
+      <a href="index.html#follow">Follow LiLGcoin</a>
+    </div>
+    </div>
+  </div>
+
+  <div class="data-links">
+    <a href="https://bscscan.com/token/0xbec041bc90cae81596df063c3eee4e858fc3903d">BscScan</a>
+    <a href="https://coinbrain.com/coins/bnb-0xbec041bc90cae81596df063c3eee4e858fc3903d">Coinbrain</a>
+    <a href="https://www.geckoterminal.com/bsc/tokens/0xbec041bc90cae81596df063c3eee4e858fc3903d">GeckoTerminal</a>
+    <a href="https://www.youcaiwang.com/bnb/0xbec041bc90cae81596df063c3eee4e858fc3903d">有财网</a>
+    <a href="https://explorer.bitquery.io/bsc/token/0xbec041bc90cae81596df063c3eee4e858fc3903d">Bitquery</a>
+  </div>
+  <p>© LiLGcoin Project 2021-2026</p>
+</footer>
+
+<script src="qrcode.js"></script>
+<script>
+(function () {
+  // Store backend (Cloudflare Worker). Set to the deployed Worker URL.
+  var WORKER_URL = "https://lilgcoin-magazine-store.lilgcoin.workers.dev";
+
+  var buyBtn = document.getElementById('buyBtn');
+  var storeStatus = document.getElementById('storeStatus');
+  var checkout = document.getElementById('checkout');
+  var payStatus = document.getElementById('payStatus');
+  var quote = null, pollTimer = null, countTimer = null;
+
+  // If the backend is not live yet, say so instead of showing a broken button.
+  fetch(WORKER_URL + '/health').then(function (r) {
+    if (!r.ok) throw new Error();
+  }).catch(function () {
+    buyBtn.disabled = true;
+    storeStatus.textContent = 'The store is opening soon. Check back shortly.';
+  });
+
+  function setStatus(msg, isErr) {
+    payStatus.textContent = msg;
+    payStatus.className = 'status' + (isErr ? ' err' : '');
+  }
+
+  function startCountdown(expiresAt) {
+    var el = document.getElementById('countdown');
+    clearInterval(countTimer);
+    countTimer = setInterval(function () {
+      var left = Math.max(0, expiresAt - Date.now());
+      var m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
+      el.textContent = m + ':' + (s < 10 ? '0' : '') + s;
+      if (left <= 0) {
+        clearInterval(countTimer);
+        setStatus('This quote expired. If you already paid, paste your transaction hash below. Otherwise press the buy button again for a fresh amount.', true);
+      }
+    }, 500);
+  }
+
+  function onPaid(downloadUrl) {
+    clearInterval(pollTimer);
+    clearInterval(countTimer);
+    setStatus('Payment confirmed on-chain.');
+    var box = document.getElementById('downloadBox');
+    var link = document.getElementById('downloadLink');
+    link.href = downloadUrl;
+    link.textContent = downloadUrl;
+    box.style.display = 'block';
+    // Auto-download (counts as the first of the link's 3 uses).
+    var a = document.createElement('a');
+    a.href = downloadUrl;
+    a.download = '';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  function poll() {
+    fetch(WORKER_URL + '/status?quote=' + encodeURIComponent(quote.quoteId))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.paid && d.downloadUrl) onPaid(d.downloadUrl);
+      })
+      .catch(function () { /* keep polling */ });
+  }
+
+  buyBtn.addEventListener('click', function () {
+    buyBtn.disabled = true;
+    storeStatus.textContent = 'Getting a live LGX price\u2026';
+    fetch(WORKER_URL + '/quote', { method: 'POST' })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        if (!res.ok) throw new Error(res.d.error || 'Quote failed');
+        quote = res.d;
+        storeStatus.textContent = '';
+        document.getElementById('amountLgx').textContent = Number(quote.amountLgx).toLocaleString('en-US');
+        document.getElementById('priceUsd').textContent = '$' + quote.priceUsd;
+        document.getElementById('payAddress').textContent = quote.paymentAddress;
+        var qr = qrcode(0, 'M');
+        qr.addData(quote.paymentUri);
+        qr.make();
+        document.getElementById('qr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 8, scalable: true });
+        checkout.className = 'checkout open';
+        setStatus('Waiting for your payment\u2026 this page checks the chain automatically. Keep it open.');
+        startCountdown(quote.expiresAt);
+        clearInterval(pollTimer);
+        pollTimer = setInterval(poll, 8000);
+        buyBtn.disabled = false;
+        buyBtn.textContent = 'Get a fresh quote';
+      })
+      .catch(function (e) {
+        storeStatus.textContent = e.message || 'Could not get a quote. Try again in a minute.';
+        buyBtn.disabled = false;
+      });
+  });
+
+  document.getElementById('verifyBtn').addEventListener('click', function () {
+    var tx = document.getElementById('txHash').value.trim();
+    if (!quote) { setStatus('Start checkout first so there is a quote to match against.', true); return; }
+    setStatus('Checking that transaction\u2026');
+    fetch(WORKER_URL + '/verify-tx', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ quoteId: quote.quoteId, txHash: tx })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        if (res.d.paid && res.d.downloadUrl) onPaid(res.d.downloadUrl);
+        else setStatus(res.d.error || 'Payment not found for that transaction.', true);
+      })
+      .catch(function () { setStatus('Verification failed. Try again in a minute.', true); });
+  });
+})();
+</script>
+
+</body>
+</html>
