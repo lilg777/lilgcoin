@@ -64,6 +64,13 @@
   .wallet p { margin-bottom: 8px; }
   .wallet p:last-child { margin-bottom: 0; }
   .wallet .tag { display: inline-block; background: #c89300; color: #fff; font-size: 13px; font-weight: 700; border-radius: 4px; padding: 2px 8px; margin-left: 8px; vertical-align: middle; }
+  .wallet .download-row { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; margin-top: 14px; }
+  .wallet .download-btn { display: inline-block; background: #c89300; color: #fff; font-weight: 700; font-size: 16px; border-radius: 8px; padding: 12px 22px; }
+  .wallet .download-btn:hover { background: #a87a00; text-decoration: none; }
+  .wallet .version { color: #777; font-size: 14px; margin-top: 8px; }
+  .wallet .qr-wrap { text-align: center; }
+  .wallet .qr-wrap svg { width: 140px; height: 140px; display: block; }
+  .wallet .qr-wrap p { color: #777; font-size: 13px; margin-top: 6px; }
   code { background: #f5f5f5; border: 1px solid #e0e0e0; border-radius: 6px; padding: 2px 8px; font-size: 14px; word-break: break-all; color: #8a6d00; }
   footer { border-top: 1px solid #e5e5e5; padding: 30px 20px 44px; text-align: center; }
   .data-links { display: flex; flex-wrap: wrap; gap: 8px 22px; justify-content: center; margin-bottom: 16px; font-size: 15px; }
@@ -87,6 +94,8 @@
     <a href="https://github.com/lilg777/lilgcoin">GitHub</a>
     <a href="buy-lgx.html">Buy LGX</a>
     <a href="magazine.html">Magazine</a>
+    <a href="games.html">Games</a>
+    <a href="earn-lgx.html">Trivia</a>
     <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="mobileMenu"><svg width="26" height="18" viewBox="0 0 26 18" fill="none" aria-hidden="true"><path d="M1 1h24M1 9h24M1 17h24" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg></button>
   </div>
 </header>
@@ -118,9 +127,9 @@
       <a href="sell-lgx.html">Sell LGX</a>
       <a href="https://github.com/lilg777/lilgcoin">Development</a>
       <a href="community.html">Community</a>
-      <a href="game.html">LGX Coin Catch</a>
-      <a href="earn-lgx.html">Earn LGX</a>
       <a href="magazine.html">Magazine</a>
+      <a href="games.html">Games</a>
+      <a href="earn-lgx.html">Trivia</a>
     </div>
   </details>
   <a class="direct" href="price.html">Price</a>
@@ -145,6 +154,21 @@
 
   <h2>Mobile wallets</h2>
   <p>Portable and convenient — your LGX is with you wherever you go, and you can scan QR codes to pay face-to-face. If you lose your phone without a backup, you can lose your funds.</p>
+
+  <div class="wallet">
+    <h3>LiLGcoin Wallet<span class="tag">Official wallet</span></h3>
+    <p>The official wallet for LGX, built by the LiLGcoin team for Android. LGX is built in — no contract address to paste. Also holds BTC, BNB, ASTER, GIGGLE, and SIGN, with send, receive, swap, charts, and portfolio in one app. Protected by a PIN lock and fingerprint unlock.</p>
+    <div class="download-row">
+      <div>
+        <a class="download-btn" href="https://github.com/lilg777/lilgcoin/releases/download/wallet-v1.5.3/lgx-1.5.3.apk">Download for Android</a>
+        <p class="version">v1.5.3</p>
+      </div>
+      <div class="qr-wrap">
+        <div id="walletQr"></div>
+        <p>Scan with your Android phone</p>
+      </div>
+    </div>
+  </div>
 
   <div class="wallet">
     <h3><a href="https://trustwallet.com">Trust Wallet</a><span class="tag">Good for beginners</span></h3>
@@ -235,9 +259,9 @@
       <a href="sell-lgx.html">Sell LGX</a>
       <a href="https://github.com/lilg777/lilgcoin">Development</a>
       <a href="community.html">Community</a>
-      <a href="game.html">LGX Coin Catch</a>
-      <a href="earn-lgx.html">Earn LGX</a>
       <a href="magazine.html">Magazine</a>
+      <a href="games.html">Games</a>
+      <a href="earn-lgx.html">Trivia</a>
     </div>
     <div class="footer-col">
       <h4>Other:</h4>
@@ -258,5 +282,14 @@
   </div>
   <p>© LiLGcoin Project 2021-2026</p>
 </footer>
+<script src="qrcode.js"></script>
+<script>
+  (function () {
+    var qr = qrcode(0, 'M');
+    qr.addData('https://github.com/lilg777/lilgcoin/releases/download/wallet-v1.5.3/lgx-1.5.3.apk');
+    qr.make();
+    document.getElementById('walletQr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 8, scalable: true });
+  })();
+</script>
 </body>
 </html>
