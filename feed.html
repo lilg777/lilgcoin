@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feed - LiLGcoin</title>
+<meta name="description" content="LiLGcoin Feed — crypto posts from the community and LiLGcoin News: pricing, ecosystem and market headlines every hour.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LiLGcoin">
+<meta property="og:title" content="Feed - LiLGcoin">
+<meta property="og:description" content="Crypto posts from the LiLGcoin community and LiLGcoin News headlines every hour.">
+<meta property="og:url" content="https://lilgcoin.org/feed.html">
+<meta property="og:image" content="https://lilgcoin.org/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Feed - LiLGcoin">
+<meta name="twitter:description" content="Crypto posts from the LiLGcoin community and LiLGcoin News headlines every hour.">
+<meta name="twitter:image" content="https://lilgcoin.org/og-image.png">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #fff; color: #333; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; }
+  a { color: #c89300; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  header { border-bottom: 1px solid #e5e5e5; }
+  .nav { max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 28px; padding: 14px 20px; }
+  .nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; color: #333; margin-right: auto; }
+  .nav .brand img { width: 36px; height: 36px; border-radius: 50%; }
+  .nav a { color: #555; font-size: 15px; }
+  .nav a:hover { color: #c89300; }
+
+  .menu-btn { display: none; margin-left: auto; background: none; border: none; cursor: pointer; padding: 8px 4px; }
+  .menu-btn svg { display: block; }
+  .mobile-menu { display: none; background: #0e1116; padding: 6px 20px 22px; }
+  .mobile-menu.open { display: block; }
+  .mobile-menu details { border-bottom: 1px solid #1e242e; }
+  .mobile-menu summary { list-style: none; cursor: pointer; color: #fff; font-size: 19px; padding: 18px 4px; display: flex; align-items: center; justify-content: space-between; }
+  .mobile-menu summary::-webkit-details-marker { display: none; }
+  .mobile-menu summary .chev { width: 10px; height: 10px; border-right: 2px solid #9aa3ad; border-bottom: 2px solid #9aa3ad; transform: rotate(45deg); margin-right: 6px; flex: none; }
+  .mobile-menu details[open] summary .chev { transform: rotate(-135deg); }
+  .mobile-menu .sub a { display: block; color: #c8cdd4; font-size: 17px; padding: 10px 4px 12px 18px; }
+  .mobile-menu .sub a:hover { color: #FFD54A; text-decoration: none; }
+  .mobile-menu > a.direct { display: block; color: #fff; font-size: 19px; padding: 18px 4px; border-bottom: 1px solid #1e242e; }
+  .mobile-menu > a.direct:hover { color: #FFD54A; text-decoration: none; }
+  @media (min-width: 861px) { .mobile-menu { display: none !important; } }
+  @media (max-width: 860px) {
+    .nav > a:not(.brand) { display: none; }
+    .menu-btn { display: block; }
+  }
+  .hero { max-width: 1100px; margin: 0 auto; padding: 64px 20px 48px; text-align: center; }
+  .hero img { width: 170px; height: 170px; border-radius: 50%; margin-bottom: 24px; }
+  .hero h1 { font-size: 40px; line-height: 1.25; font-weight: 700; color: #222; max-width: 640px; margin: 0 auto 26px; }
+  .btn { display: inline-block; background: #FFD54A; color: #222; font-weight: 700; border-radius: 4px; padding: 13px 30px; font-size: 17px; border: 1px solid #e8b800; }
+  .btn:hover { text-decoration: none; filter: brightness(1.03); }
+  .intro { max-width: 1100px; margin: 0 auto; padding: 10px 20px 48px; text-align: center; }
+  .intro p { font-size: 18px; color: #444; max-width: 780px; margin: 0 auto 28px; }
+  .intro p strong { color: #222; }
+  .features { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; }
+  .feature { flex: 1 1 200px; max-width: 260px; padding: 8px; }
+  .feature .icon { font-size: 34px; margin-bottom: 6px; }
+  .feature h3 { font-size: 17px; color: #222; margin-bottom: 4px; }
+  .feature p { font-size: 15px; color: #666; }
+  section { max-width: 1100px; margin: 0 auto; padding: 44px 20px; border-top: 1px solid #eee; }
+  section h2 { font-size: 28px; color: #222; text-align: center; margin-bottom: 18px; }
+  section p, section li { color: #444; font-size: 17px; }
+  section ol { max-width: 640px; margin: 0 auto; padding-left: 22px; }
+  section li { margin-bottom: 10px; }
+  code { background: #f5f5f5; border: 1px solid #e0e0e0; border-radius: 6px; padding: 2px 8px; font-size: 14px; word-break: break-all; color: #8a6d00; }
+  .socials { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: center; font-size: 16px; }
+  footer { border-top: 1px solid #e5e5e5; padding: 30px 20px 44px; text-align: center; }
+  .data-links { display: flex; flex-wrap: wrap; gap: 8px 22px; justify-content: center; margin-bottom: 16px; font-size: 15px; }
+  .footer-cols { display: flex; gap: 24px 32px; max-width: 1100px; margin: 0 auto 28px; text-align: left; padding: 0 20px; }
+  .footer-side { flex: 1; display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+  .footer-col h4 { font-size: 17px; color: #222; margin-bottom: 10px; }
+  .footer-col a { display: block; color: #555; font-size: 15px; margin-bottom: 8px; }
+  .footer-col a:hover { color: #c89300; }
+  footer p { color: #999; font-size: 14px; }
+
+  /* Feed page — charcoal-black / gold, Binance Square style (Austin, Dec 17 2026) */
+  body { background: #0B0E11; }
+  header { background: #fff; }
+  .feed-wrap { max-width: 680px; margin: 0 auto; padding: 28px 16px 64px; color: #EAECEF; }
+  .feed-head h1 { color: #fff; font-size: 32px; margin-bottom: 6px; }
+  .feed-head p { color: #9AA3AD; margin-bottom: 20px; }
+  .feed-head strong { color: #F0B90B; }
+  .auth-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: #161A1E; border: 1px solid #1E2329; border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; }
+  .auth-bar .who { color: #C8CDD4; font-size: 15px; }
+  .handle { color: #848E9C; font-size: 14px; }
+  .gold-btn { background: #F0B90B; color: #0B0E11; border: none; font-weight: 700; border-radius: 8px; padding: 9px 18px; cursor: pointer; font-size: 15px; }
+  .gold-btn:hover { background: #FCD535; }
+  .gold-btn:disabled { opacity: .55; cursor: default; }
+  .gold-btn.wide { width: 100%; padding: 12px; }
+  .ghost-btn { background: none; color: #EAECEF; border: 1px solid #2B3139; font-weight: 600; border-radius: 8px; padding: 8px 16px; cursor: pointer; font-size: 15px; }
+  .ghost-btn:hover { border-color: #F0B90B; color: #F0B90B; }
+  .composer { background: #161A1E; border: 1px solid #1E2329; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .composer input, .composer textarea, .composer select { width: 100%; background: #0B0E11; color: #EAECEF; border: 1px solid #2B3139; border-radius: 8px; padding: 10px 12px; font: inherit; margin-bottom: 10px; }
+  .composer textarea { resize: vertical; }
+  .composer-row { display: flex; gap: 10px; align-items: center; }
+  .composer-row select { width: auto; margin-bottom: 0; }
+  .composer-row .msg { flex: 1; }
+  .msg { color: #F6465D; font-size: 14px; min-height: 18px; }
+  .ticker-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .ticker-filters .chip { background: #161A1E; color: #C8CDD4; border: 1px solid #2B3139; border-radius: 999px; padding: 6px 14px; cursor: pointer; font-weight: 600; font-size: 14px; }
+  .ticker-filters .chip.active { background: #F0B90B; color: #0B0E11; border-color: #F0B90B; }
+  .feed-status { color: #848E9C; text-align: center; padding: 28px 0; }
+  .post { border-bottom: 1px solid #1E2329; padding: 18px 2px; }
+  .post-head { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+  .avatar { width: 42px; height: 42px; border-radius: 50%; flex: none; object-fit: cover; }
+  .avatar-initial { display: inline-flex; align-items: center; justify-content: center; background: #2B3139; color: #F0B90B; font-weight: 800; font-size: 18px; }
+  .author { color: #fff; font-weight: 700; }
+  .verified { color: #F0B90B; font-size: 13px; }
+  .post-head time, .dot { color: #848E9C; font-size: 14px; }
+  .post-card { background: #161A1E; border: 1px solid #1E2329; border-radius: 12px; padding: 16px 18px; margin-left: 54px; }
+  .post-card h3 { color: #fff; font-size: 19px; line-height: 1.35; margin-bottom: 8px; }
+  .post-card p { color: #C8CDD4; white-space: pre-wrap; word-break: break-word; }
+  .source-link { color: #F0B90B; font-size: 14px; }
+  .chip-row { margin: 10px 0 0 54px; }
+  .ticker-chip { display: inline-block; background: #1E2329; color: #EAECEF; border-radius: 6px; padding: 3px 10px; font-size: 13px; font-weight: 700; }
+  .ticker-chip:hover { color: #F0B90B; text-decoration: none; }
+  .post-actions { display: flex; gap: 26px; margin: 12px 0 0 54px; }
+  .post-actions .act { background: none; border: none; color: #848E9C; cursor: pointer; font-size: 15px; padding: 4px 2px; }
+  .post-actions .act:hover { color: #F0B90B; }
+  .post-actions .liked { color: #F0B90B; }
+  .comments { margin: 14px 0 0 54px; background: #101418; border: 1px solid #1E2329; border-radius: 12px; padding: 14px 16px; }
+  .comment { padding: 8px 0; border-bottom: 1px solid #1E2329; color: #C8CDD4; }
+  .comment:last-of-type { border-bottom: none; }
+  .comment strong { color: #fff; }
+  .muted { color: #848E9C; font-size: 14px; }
+  .comment-form { display: flex; gap: 8px; margin-top: 12px; }
+  .comment-form input { flex: 1; background: #0B0E11; color: #EAECEF; border: 1px solid #2B3139; border-radius: 8px; padding: 9px 12px; font: inherit; }
+  .load-more { display: block; margin: 24px auto 0; background: #161A1E; color: #F0B90B; border: 1px solid #2B3139; border-radius: 8px; padding: 10px 28px; font-weight: 700; cursor: pointer; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+  .modal[hidden] { display: none; }
+  .modal-card { background: #161A1E; border: 1px solid #2B3139; border-radius: 16px; padding: 28px; width: 100%; max-width: 400px; color: #EAECEF; position: relative; }
+  .modal-card h2 { color: #fff; margin-bottom: 18px; }
+  .modal-card label { display: block; font-size: 14px; color: #9AA3AD; margin-bottom: 14px; }
+  .modal-card input { width: 100%; margin-top: 6px; background: #0B0E11; color: #EAECEF; border: 1px solid #2B3139; border-radius: 8px; padding: 11px 12px; font: inherit; }
+  .modal-close { position: absolute; top: 12px; right: 16px; background: none; border: none; color: #848E9C; font-size: 26px; cursor: pointer; }
+  .auth-switch { text-align: center; margin-top: 16px; color: #848E9C; font-size: 14px; }
+  .auth-switch button { background: none; border: none; color: #F0B90B; font-weight: 700; cursor: pointer; font: inherit; }
+  footer { background: #fff; }
+  @media (max-width: 560px) { .post-card, .chip-row, .post-actions, .comments { margin-left: 0; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a class="brand" href="index.html"><img src="logo.jpg" alt="LiLGcoin logo">LiLGcoin</a>
+    <a href="index.html">Introduction</a>
+    <a href="#buy">Get Started</a>
+    <a href="whitepaper.html">White Paper</a>
+    <a href="price.html">Price</a>
+    <a href="faq.html">FAQ</a>
+    <a href="https://github.com/lilg777/lilgcoin">GitHub</a>
+    <a href="buy-lgx.html">Buy LGX</a>
+    <a href="magazine.html">Magazine</a>
+    <a href="games.html">Games</a>
+    <a href="earn-lgx.html">Trivia</a>
+    <a href="exchange.html">Exchange</a>
+    <a href="feed.html">Feed</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="mobileMenu"><svg width="26" height="18" viewBox="0 0 26 18" fill="none" aria-hidden="true"><path d="M1 1h24M1 9h24M1 17h24" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+<nav class="mobile-menu" id="mobileMenu">
+  <details open>
+    <summary>Introduction <span class="chev"></span></summary>
+    <div class="sub">
+      <a href="individuals.html">Individuals</a>
+      <a href="businesses.html">Businesses</a>
+      <a href="developers.html">Developers</a>
+      <a href="index.html#buy">Getting started</a>
+      <a href="whitepaper.html">White Paper</a>
+    </div>
+  </details>
+  <details>
+    <summary>Resources <span class="chev"></span></summary>
+    <div class="sub">
+      <a href="faq.html">FAQ</a> <a href="glossary.html">Glossary</a>
+      <a href="wallets.html">Choose your wallet</a>
+      <a href="accept-lgx.html">Accept LGX</a>
+      <a href="https://github.com/lilg777/lilgcoin">GitHub</a>
+      <a href="https://bscscan.com/token/0xbec041bc90cae81596df063c3eee4e858fc3903d">BscScan</a>
+    </div>
+  </details>
+  <details>
+    <summary>Participate <span class="chev"></span></summary>
+    <div class="sub">
+      <a href="buy-lgx.html">Buy LGX</a>
+      <a href="sell-lgx.html">Sell LGX</a>
+      <a href="https://github.com/lilg777/lilgcoin">Development</a>
+      <a href="community.html">Community</a>
+      <a href="magazine.html">Magazine</a>
+      <a href="games.html">Games</a>
+      <a href="earn-lgx.html">Trivia</a>
+      <a href="exchange.html">Exchange</a>
+      <a href="feed.html">Feed</a>
+    </div>
+  </details>
+  <a class="direct" href="price.html">Price</a>
+  <a class="direct" href="faq.html">FAQ</a>
+</nav>
+<script>
+  (function () {
+    var btn = document.getElementById('menuBtn');
+    var menu = document.getElementById('mobileMenu');
+    if (btn && menu) {
+      btn.addEventListener('click', function () {
+        var open = menu.classList.toggle('open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    }
+  })();
+</script>
+
+
+<main class="feed-wrap">
+  <div class="feed-head">
+    <h1>Feed</h1>
+    <p>Crypto posts from the LiLGcoin community — and <strong>LiLGcoin News</strong>, posting pricing, ecosystem and market headlines every hour.</p>
+  </div>
+
+  <div id="authBar" class="auth-bar"></div>
+
+  <section id="composer" class="composer" hidden>
+    <input id="postHeadline" type="text" maxlength="140" placeholder="Headline (optional)">
+    <textarea id="postBody" rows="3" maxlength="2000" placeholder="Share a crypto post…"></textarea>
+    <div class="composer-row">
+      <select id="postTicker" aria-label="Ticker tag">
+        <option value="">No ticker</option>
+        <option>LGX</option><option>BTC</option><option>BNB</option>
+        <option>ASTER</option><option>GIGGLE</option><option>SIGN</option><option>USDT</option>
+      </select>
+      <span id="composerMsg" class="msg" role="status"></span>
+      <button id="postBtn" class="gold-btn" type="button">Post</button>
+    </div>
+  </section>
+
+  <nav class="ticker-filters" id="tickerFilters" aria-label="Filter by ticker">
+    <button type="button" data-ticker="" class="chip active">All</button>
+    <button type="button" data-ticker="LGX" class="chip">LGX</button>
+    <button type="button" data-ticker="BTC" class="chip">BTC</button>
+    <button type="button" data-ticker="BNB" class="chip">BNB</button>
+    <button type="button" data-ticker="ASTER" class="chip">ASTER</button>
+    <button type="button" data-ticker="GIGGLE" class="chip">GIGGLE</button>
+    <button type="button" data-ticker="SIGN" class="chip">SIGN</button>
+    <button type="button" data-ticker="USDT" class="chip">USDT</button>
+  </nav>
+
+  <div id="feedStatus" class="feed-status" role="status">Loading feed…</div>
+  <div id="feedList"></div>
+  <button id="loadMore" class="load-more" type="button" hidden>Load more</button>
+</main>
+
+<div id="authModal" class="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <button class="modal-close" id="authClose" type="button" aria-label="Close">×</button>
+    <h2 id="authTitle">Log in</h2>
+    <form id="authForm">
+      <label id="usernameField" hidden>Username
+        <input id="authUsername" type="text" maxlength="24" autocomplete="username" placeholder="letters, numbers, underscores">
+      </label>
+      <label id="displayField" hidden>Display name (optional)
+        <input id="authDisplay" type="text" maxlength="40" autocomplete="name">
+      </label>
+      <label>Email
+        <input id="authEmail" type="email" maxlength="254" autocomplete="email" required>
+      </label>
+      <label>Password
+        <input id="authPassword" type="password" minlength="8" maxlength="128" autocomplete="current-password" required>
+      </label>
+      <p id="authMsg" class="msg" role="alert"></p>
+      <button class="gold-btn wide" id="authSubmit" type="submit">Log in</button>
+    </form>
+    <p class="auth-switch"><span id="authSwitchText">New here?</span>
+      <button type="button" id="authSwitch">Sign up</button>
+    </p>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  // Planned Worker URL (account subdomain "lilgcoin", same as the
+  // magazine store). Confirm at deploy; see lilgcoin-feed/README.md.
+  var API = "https://lilgcoin-feed.lilgcoin.workers.dev";
+  var TOKEN_KEY = "lgxFeedToken";
+  var USER_KEY = "lgxFeedUser";
+
+  var state = {
+    token: localStorage.getItem(TOKEN_KEY) || null,
+    user: null,
+    ticker: "",
+    offset: 0,
+    loading: false,
+    authMode: "login",
+  };
+  try { state.user = JSON.parse(localStorage.getItem(USER_KEY) || "null"); } catch (e) { state.user = null; }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var feedList = $("feedList"), feedStatus = $("feedStatus"), loadMore = $("loadMore");
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function timeAgo(ts) {
+    var s = Math.max(1, Math.floor((Date.now() - ts) / 1000));
+    if (s < 60) return s + "s";
+    if (s < 3600) return Math.floor(s / 60) + "m";
+    if (s < 86400) return Math.floor(s / 3600) + "h";
+    if (s < 604800) return Math.floor(s / 86400) + "d";
+    return new Date(ts).toLocaleDateString();
+  }
+  function api(path, opts) {
+    opts = opts || {};
+    var headers = { "Content-Type": "application/json" };
+    if (state.token) headers["Authorization"] = "Bearer " + state.token;
+    return fetch(API + path, {
+      method: opts.method || "GET",
+      headers: headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error(j.error || ("Request failed (" + r.status + ")"));
+        return j;
+      });
+    });
+  }
+
+  // ---------- auth UI ----------
+  function renderAuthBar() {
+    var bar = $("authBar");
+    if (state.user) {
+      bar.innerHTML = '<span class="who">Posting as <strong>' + esc(state.user.displayName) +
+        '</strong> <span class="handle">@' + esc(state.user.username) + '</span></span>' +
+        '<button type="button" id="logoutBtn" class="ghost-btn">Log out</button>';
+      $("composer").hidden = false;
+      $("logoutBtn").addEventListener("click", function () {
+        api("/auth/logout", { method: "POST" }).catch(function () {});
+        state.token = null; state.user = null;
+        localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY);
+        renderAuthBar(); loadFeed(true);
+      });
+    } else {
+      bar.innerHTML = '<span class="who">Sign up or log in to post, like and comment.</span>' +
+        '<span><button type="button" id="loginBtn" class="ghost-btn">Log in</button> ' +
+        '<button type="button" id="signupBtn" class="gold-btn">Sign up</button></span>';
+      $("composer").hidden = true;
+      $("loginBtn").addEventListener("click", function () { openAuth("login"); });
+      $("signupBtn").addEventListener("click", function () { openAuth("signup"); });
+    }
+  }
+  function openAuth(mode) {
+    state.authMode = mode;
+    var signup = mode === "signup";
+    $("authTitle").textContent = signup ? "Sign up" : "Log in";
+    $("authSubmit").textContent = signup ? "Sign up" : "Log in";
+    $("usernameField").hidden = !signup;
+    $("displayField").hidden = !signup;
+    $("authSwitchText").textContent = signup ? "Already have an account?" : "New here?";
+    $("authSwitch").textContent = signup ? "Log in" : "Sign up";
+    $("authMsg").textContent = "";
+    $("authModal").hidden = false;
+    (signup ? $("authUsername") : $("authEmail")).focus();
+  }
+  $("authClose").addEventListener("click", function () { $("authModal").hidden = true; });
+  $("authModal").addEventListener("click", function (e) {
+    if (e.target === $("authModal")) $("authModal").hidden = true;
+  });
+  $("authSwitch").addEventListener("click", function () {
+    openAuth(state.authMode === "signup" ? "login" : "signup");
+  });
+  $("authForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var signup = state.authMode === "signup";
+    var body = { email: $("authEmail").value.trim(), password: $("authPassword").value };
+    if (signup) {
+      body.username = $("authUsername").value.trim();
+      body.displayName = $("authDisplay").value.trim() || body.username;
+    }
+    $("authSubmit").disabled = true;
+    api(signup ? "/auth/signup" : "/auth/login", { method: "POST", body: body })
+      .then(function (j) {
+        state.token = j.token; state.user = j.user;
+        localStorage.setItem(TOKEN_KEY, j.token);
+        localStorage.setItem(USER_KEY, JSON.stringify(j.user));
+        $("authModal").hidden = true;
+        renderAuthBar(); loadFeed(true);
+      })
+      .catch(function (err) { $("authMsg").textContent = err.message; })
+      .then(function () { $("authSubmit").disabled = false; });
+  });
+
+  // ---------- composer ----------
+  $("postBtn").addEventListener("click", function () {
+    var body = $("postBody").value.trim();
+    if (!body) { $("composerMsg").textContent = "Write something first."; return; }
+    $("postBtn").disabled = true;
+    api("/posts", { method: "POST", body: {
+      headline: $("postHeadline").value.trim() || undefined,
+      body: body,
+      ticker: $("postTicker").value || undefined,
+    } }).then(function () {
+      $("postHeadline").value = ""; $("postBody").value = ""; $("postTicker").value = "";
+      $("composerMsg").textContent = "";
+      state.ticker = ""; syncFilters(); loadFeed(true);
+    }).catch(function (err) {
+      $("composerMsg").textContent = err.message;
+    }).then(function () { $("postBtn").disabled = false; });
+  });
+
+  // ---------- feed ----------
+  function tickerHref(ticker) {
+    // Web: LGX chip opens the price chart; other coins open Exchange.
+    // In the Exchange app the same chip opens that coin's chart.
+    return ticker === "LGX" ? "price.html" : "exchange.html";
+  }
+  function postHtml(p) {
+    var a = p.author || {};
+    var avatar = a.id === "lilgcoin-news"
+      ? '<img class="avatar" src="logo.jpg" alt="LiLGcoin News">'
+      : '<span class="avatar avatar-initial">' + esc((a.displayName || "?").charAt(0).toUpperCase()) + "</span>";
+    var verified = a.verified ? ' <span class="verified" title="Verified">✓</span>' : "";
+    var headline = p.headline ? '<h3>' + esc(p.headline) + "</h3>" : "";
+    var source = p.url && a.id === "lilgcoin-news"
+      ? ' <a class="source-link" href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer">Source</a>' : "";
+    var chip = p.ticker
+      ? '<a class="ticker-chip" href="' + tickerHref(p.ticker) + '">' + esc(p.ticker) + "</a>" : "";
+    return '<article class="post" id="post-' + esc(p.id) + '">' +
+      '<div class="post-head">' + avatar +
+        '<div><span class="author">' + esc(a.displayName || "Unknown") + verified + "</span>" +
+        ' <span class="handle">@' + esc(a.username || "") + "</span>" +
+        ' <span class="dot">·</span> <time>' + timeAgo(p.createdAt) + "</time></div></div>" +
+      '<div class="post-card">' + headline + "<p>" + esc(p.body) + source + "</p></div>" +
+      (chip ? '<div class="chip-row">' + chip + "</div>" : "") +
+      '<div class="post-actions">' +
+        '<button type="button" class="act comment-btn" data-id="' + esc(p.id) + '">💬 <span>' + (p.commentCount || 0) + "</span></button>" +
+        '<button type="button" class="act like-btn' + (p.likedByMe ? " liked" : "") + '" data-id="' + esc(p.id) + '">👍 <span>' + (p.likeCount || 0) + "</span></button>" +
+        '<button type="button" class="act share-btn" data-id="' + esc(p.id) + '">↗ Share</button>' +
+      "</div>" +
+      '<div class="comments" id="comments-' + esc(p.id) + '" hidden></div>' +
+      "</article>";
+  }
+  function syncFilters() {
+    var btns = $("tickerFilters").querySelectorAll(".chip");
+    btns.forEach(function (b) { b.classList.toggle("active", b.dataset.ticker === state.ticker); });
+  }
+  $("tickerFilters").addEventListener("click", function (e) {
+    var btn = e.target.closest(".chip");
+    if (!btn) return;
+    state.ticker = btn.dataset.ticker;
+    syncFilters(); loadFeed(true);
+  });
+  loadMore.addEventListener("click", function () { loadFeed(false); });
+
+  function loadFeed(reset) {
+    if (state.loading) return;
+    state.loading = true;
+    if (reset) { state.offset = 0; feedList.innerHTML = ""; }
+    feedStatus.textContent = reset ? "Loading feed…" : "Loading more…";
+    feedStatus.hidden = false;
+    var q = "/feed?limit=20&offset=" + state.offset +
+      (state.ticker ? "&ticker=" + encodeURIComponent(state.ticker) : "");
+    api(q).then(function (j) {
+      if (reset && !j.posts.length) {
+        feedStatus.textContent = state.ticker
+          ? "No " + state.ticker + " posts yet. Be the first to post."
+          : "No posts yet. Be the first to post.";
+      } else {
+        feedStatus.hidden = true;
+      }
+      feedList.insertAdjacentHTML("beforeend", j.posts.map(postHtml).join(""));
+      state.offset = j.nextOffset == null ? state.offset + j.posts.length : j.nextOffset;
+      loadMore.hidden = j.nextOffset == null;
+      if (location.hash && reset) {
+        var el = document.getElementById("post-" + location.hash.slice(1));
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }).catch(function () {
+      feedStatus.textContent = "The Feed is unavailable right now. Check your connection and refresh.";
+      loadMore.hidden = true;
+    }).then(function () { state.loading = false; });
+  }
+
+  feedList.addEventListener("click", function (e) {
+    var like = e.target.closest(".like-btn");
+    var share = e.target.closest(".share-btn");
+    var commentBtn = e.target.closest(".comment-btn");
+    if (like) {
+      if (!state.user) { openAuth("login"); return; }
+      api("/posts/" + like.dataset.id + "/like", { method: "POST" }).then(function (j) {
+        like.classList.toggle("liked", j.likedByMe);
+        like.querySelector("span").textContent = j.likeCount;
+      }).catch(function () {});
+    }
+    if (share) {
+      var link = location.origin + location.pathname + "#" + share.dataset.id;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(link).then(function () {
+          share.textContent = "✓ Link copied";
+          setTimeout(function () { share.textContent = "↗ Share"; }, 2000);
+        });
+      }
+    }
+    if (commentBtn) toggleComments(commentBtn.dataset.id, commentBtn);
+  });
+
+  function toggleComments(postId, btn) {
+    var box = $("comments-" + postId);
+    if (!box.hidden) { box.hidden = true; return; }
+    box.hidden = false;
+    box.innerHTML = '<p class="muted">Loading comments…</p>';
+    api("/posts/" + postId + "/comments").then(function (j) {
+      var html = j.comments.map(function (c) {
+        return '<div class="comment"><strong>' + esc(c.author.displayName) + "</strong> " +
+          '<span class="handle">@' + esc(c.author.username) + "</span> · " + timeAgo(c.createdAt) +
+          "<p>" + esc(c.body) + "</p></div>";
+      }).join("") || '<p class="muted">No comments yet.</p>';
+      if (state.user) {
+        html += '<form class="comment-form"><input type="text" maxlength="500" placeholder="Add a comment…" required>' +
+          '<button type="submit" class="gold-btn">Reply</button></form>';
+      } else {
+        html += '<p class="muted">Log in to comment.</p>';
+      }
+      box.innerHTML = html;
+      var form = box.querySelector(".comment-form");
+      if (form) form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var input = form.querySelector("input");
+        api("/posts/" + postId + "/comments", { method: "POST", body: { body: input.value.trim() } })
+          .then(function (res) {
+            btn.querySelector("span").textContent = res.commentCount;
+            box.hidden = true; toggleComments(postId, btn);
+          }).catch(function (err) { alert(err.message); });
+      });
+    }).catch(function () {
+      box.innerHTML = '<p class="muted">Comments unavailable right now.</p>';
+    });
+  }
+
+  renderAuthBar();
+  loadFeed(true);
+})();
+</script>
+
+<footer>
+  <div class="footer-cols">
+    <div class="footer-side">
+    <div class="footer-col">
+      <h4>Introduction:</h4>
+      <a href="individuals.html">Individuals</a>
+      <a href="businesses.html">Businesses</a>
+      <a href="developers.html">Developers</a>
+      <a href="index.html#buy">Getting started</a>
+      <a href="whitepaper.html">White Paper</a>
+    </div>
+    <div class="footer-col">
+      <h4>Resources:</h4>
+      <a href="faq.html">FAQ</a> <a href="glossary.html">Glossary</a>
+      <a href="wallets.html">Choose your wallet</a>
+      <a href="accept-lgx.html">Accept LGX</a>
+      <a href="https://github.com/lilg777/lilgcoin">GitHub</a>
+      <a href="https://bscscan.com/token/0xbec041bc90cae81596df063c3eee4e858fc3903d">BscScan</a>
+    </div>
+    </div>
+    <div class="footer-side">
+    <div class="footer-col">
+      <h4>Participate:</h4>
+      <a href="buy-lgx.html">Buy LGX</a>
+      <a href="sell-lgx.html">Sell LGX</a>
+      <a href="https://github.com/lilg777/lilgcoin">Development</a>
+      <a href="community.html">Community</a>
+      <a href="magazine.html">Magazine</a>
+      <a href="games.html">Games</a>
+      <a href="earn-lgx.html">Trivia</a>
+      <a href="feed.html">Feed</a>
+    </div>
+    <div class="footer-col">
+      <h4>Other:</h4>
+      <a href="price.html">Price</a>
+      <a href="index.html">About LiLGcoin</a>
+      <a href="mailto:lilgcoinx@gmail.com">Contact</a>
+      <a href="index.html#follow">Follow LiLGcoin</a>
+    </div>
+    </div>
+  </div>
+
+  <div class="data-links">
+    <a href="https://bscscan.com/token/0xbec041bc90cae81596df063c3eee4e858fc3903d">BscScan</a>
+    <a href="https://coinbrain.com/coins/bnb-0xbec041bc90cae81596df063c3eee4e858fc3903d">Coinbrain</a>
+    <a href="https://www.geckoterminal.com/bsc/tokens/0xbec041bc90cae81596df063c3eee4e858fc3903d">GeckoTerminal</a>
+    <a href="https://www.youcaiwang.com/bnb/0xbec041bc90cae81596df063c3eee4e858fc3903d">有财网</a>
+    <a href="https://explorer.bitquery.io/bsc/token/0xbec041bc90cae81596df063c3eee4e858fc3903d">Bitquery</a>
+  </div>
+  <p>© LiLGcoin Project 2021-2026</p>
+</footer>
+</body>
+</html>
