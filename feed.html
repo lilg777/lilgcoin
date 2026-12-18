@@ -117,11 +117,16 @@
   .hashtag-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0 54px; }
   .hashtag-pill { background: none; border: 1px solid #2B3139; color: #F0B90B; border-radius: 999px; padding: 3px 11px; font-size: 13px; font-weight: 700; cursor: pointer; }
   .hashtag-pill:hover { border-color: #F0B90B; }
-  .market-bar { display: flex; align-items: center; gap: 10px; margin: 10px 0 0 54px; background: #161A1E; border: 1px solid #1E2329; border-radius: 10px; padding: 9px 14px; color: #EAECEF; font-weight: 700; font-size: 14px; }
-  .market-bar:hover { text-decoration: none; border-color: #F0B90B; }
-  .market-bar .chg.up { color: #0ECB81; }
-  .market-bar .chg.down { color: #F6465D; }
-  .market-bar .chg.na { color: #848E9C; font-weight: 600; }
+  /* Binance Square-style market chips (Austin, Dec 18 2026). */
+  .market-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0 54px; }
+  .market-chip { display: inline-flex; align-items: center; gap: 7px; background: #1E2329; border-radius: 6px; padding: 6px 10px; color: #fff; font-size: 14px; line-height: 1.25; }
+  .market-chip:hover { text-decoration: none; background: #2B3139; }
+  .market-chip .sym { color: #fff; font-weight: 800; }
+  .market-chip .price { color: #C8CDD4; font-weight: 600; }
+  .market-chip .chg { font-weight: 700; }
+  .market-chip .chg.up { color: #0ECB81; }
+  .market-chip .chg.down { color: #F6465D; }
+  .market-chip .chg.na { color: #848E9C; font-weight: 600; }
   .channel-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
   .channel-filters .chip { background: #161A1E; color: #C8CDD4; border: 1px solid #2B3139; border-radius: 999px; padding: 6px 14px; cursor: pointer; font-weight: 600; font-size: 14px; }
   .channel-filters .chip.active { background: #F0B90B; color: #0B0E11; border-color: #F0B90B; }
@@ -160,7 +165,7 @@
   .auth-switch { text-align: center; margin-top: 16px; color: #848E9C; font-size: 14px; }
   .auth-switch button { background: none; border: none; color: #F0B90B; font-weight: 700; cursor: pointer; font: inherit; }
   footer { background: #fff; }
-  @media (max-width: 560px) { .post-card, .chip-row, .post-actions, .comments, .hashtag-pills, .market-bar { margin-left: 0; } }
+  @media (max-width: 560px) { .post-card, .chip-row, .post-actions, .comments, .hashtag-pills, .market-chips { margin-left: 0; } }
 </style>
 </head>
 <body>
@@ -395,7 +400,26 @@
           : "#" + tag;
       });
   }
-  // Live market bar data (real only; honest unavailable state).
+  // Mentioned tickers for Binance-style market chips: primary ticker
+  // first, then $cashtags and ticker/topic hashtags in mention order.
+  function mentionedTickers(p) {
+    var out = [], seen = {};
+    function add(t) {
+      if (t && !seen[t] && out.length < 4) { seen[t] = true; out.push(t); }
+    }
+    add(p.ticker);
+    var text = ((p.headline || "") + " " + (p.body || ""));
+    var m, re = /\$(LGX|BTC|BNB|ASTER|GIGGLE|SIGN|USDT)\b/g;
+    while ((m = re.exec(text))) add(m[1]);
+    var byTag = { lgx: "LGX", lilgcoin: "LGX", btc: "BTC", bitcoin: "BTC",
+      bnb: "BNB", binance: "BNB", aster: "ASTER", giggle: "GIGGLE",
+      sign: "SIGN", usdt: "USDT" };
+    (p.hashtags || []).forEach(function (tag) {
+      add(byTag[String(tag).replace(/^#/, "").toLowerCase()]);
+    });
+    return out;
+  }
+  // Live market-chip data (real only; honest unavailable state).
   // Majors via CoinGecko (same ids as price.html), LGX via the
   // GeckoTerminal main pool. Cached per page load.
   var marketCache = null;
@@ -434,22 +458,24 @@
     return "$" + p.toFixed(8);
   }
   function fillMarketBars() {
-    var bars = feedList.querySelectorAll(".market-bar[data-ticker]:not([data-filled])");
-    if (!bars.length) return;
+    var chips = feedList.querySelectorAll(".market-chip[data-ticker]:not([data-filled])");
+    if (!chips.length) return;
     loadMarket().then(function (m) {
-      bars.forEach(function (bar) {
-        bar.dataset.filled = "1";
-        var t = bar.dataset.ticker, d = m[t];
+      chips.forEach(function (chip) {
+        chip.dataset.filled = "1";
+        var t = chip.dataset.ticker, d = m[t];
         var price = d ? fmtMarketPrice(d.price) : null;
         if (!price) {
-          bar.innerHTML = "📊 " + esc(t) + ' <span class="chg na">price unavailable</span>';
+          chip.innerHTML = '<span class="sym">' + esc(t) +
+            '</span><span class="chg na">price unavailable</span>';
           return;
         }
         var chg = d.change24 == null || isNaN(d.change24)
           ? '<span class="chg na">24h —</span>'
           : '<span class="chg ' + (d.change24 < 0 ? "down" : "up") + '">' +
             (d.change24 > 0 ? "+" : "") + d.change24.toFixed(2) + "%</span>";
-        bar.innerHTML = "📊 " + esc(t) + " " + price + " " + chg;
+        chip.innerHTML = '<span class="sym">' + esc(t) +
+          '</span><span class="price">' + price + "</span>" + chg;
       });
     });
   }
@@ -657,10 +683,12 @@
     }).join("");
     var chip = p.ticker
       ? '<a class="ticker-chip" href="' + tickerHref(p.ticker) + '">' + esc(p.ticker) + "</a>" : "";
-    var marketBar = isNews && p.ticker
-      ? '<a class="market-bar" data-ticker="' + esc(p.ticker) + '" href="' +
-        tickerHref(p.ticker) + '">📊 ' + esc(p.ticker) +
-        ' <span class="chg na">loading price…</span></a>'
+    var marketChips = isNews
+      ? '<div class="market-chips">' + mentionedTickers(p).map(function (t) {
+          return '<a class="market-chip" data-ticker="' + esc(t) + '" href="' +
+            tickerHref(t) + '"><span class="sym">' + esc(t) +
+            '</span><span class="chg na">loading…</span></a>';
+        }).join("") + "</div>"
       : "";
     return '<article class="post" id="post-' + esc(p.id) + '">' +
       '<div class="post-head">' + avatarHtml(a) +
@@ -669,8 +697,8 @@
         ' <span class="dot">·</span> <time>' + timeAgo(p.createdAt) + "</time></div></div>" +
       '<div class="post-card">' + headline + "<p>" + linkify(esc(p.body)) + "</p>" + image + "</div>" +
       (pills ? '<div class="hashtag-pills">' + pills + "</div>" : "") +
-      marketBar +
-      (chip ? '<div class="chip-row">' + chip + "</div>" : "") +
+      marketChips +
+      (!isNews && chip ? '<div class="chip-row">' + chip + "</div>" : "") +
       '<div class="post-actions">' +
         '<button type="button" class="act comment-btn" data-id="' + esc(p.id) + '">💬 <span>' + (p.commentCount || 0) + "</span></button>" +
         '<button type="button" class="act like-btn' + (p.likedByMe ? " liked" : "") + '" data-id="' + esc(p.id) + '">👍 <span>' + (p.likeCount || 0) + "</span></button>" +
