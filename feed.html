@@ -109,12 +109,32 @@
   .avatar { width: 42px; height: 42px; border-radius: 50%; flex: none; object-fit: cover; }
   .avatar-initial { display: inline-flex; align-items: center; justify-content: center; background: #2B3139; color: #F0B90B; font-weight: 800; font-size: 18px; }
   .author { color: #fff; font-weight: 700; }
-  .verified { color: #F0B90B; font-size: 13px; }
+  .verified { display: inline-flex; vertical-align: -3px; margin-left: 3px; }
+  .verified svg { display: block; }
   .post-head time, .dot { color: #848E9C; font-size: 14px; }
+  .post-image { display: block; width: 100%; max-height: 520px; object-fit: cover; border-radius: 10px; margin-top: 12px; }
+  .cashtag { color: #F0B90B; font-weight: 700; }
+  .hashtag-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0 54px; }
+  .hashtag-pill { background: none; border: 1px solid #2B3139; color: #F0B90B; border-radius: 999px; padding: 3px 11px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .hashtag-pill:hover { border-color: #F0B90B; }
+  .market-bar { display: flex; align-items: center; gap: 10px; margin: 10px 0 0 54px; background: #161A1E; border: 1px solid #1E2329; border-radius: 10px; padding: 9px 14px; color: #EAECEF; font-weight: 700; font-size: 14px; }
+  .market-bar:hover { text-decoration: none; border-color: #F0B90B; }
+  .market-bar .chg.up { color: #0ECB81; }
+  .market-bar .chg.down { color: #F6465D; }
+  .market-bar .chg.na { color: #848E9C; font-weight: 600; }
+  .channel-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .channel-filters .chip { background: #161A1E; color: #C8CDD4; border: 1px solid #2B3139; border-radius: 999px; padding: 6px 14px; cursor: pointer; font-weight: 600; font-size: 14px; }
+  .channel-filters .chip.active { background: #F0B90B; color: #0B0E11; border-color: #F0B90B; }
+  .auth-bar .who { display: flex; align-items: center; gap: 10px; }
+  .auth-bar .avatar { width: 38px; height: 38px; }
+  .pic-btn { background: none; border: 1px solid #2B3139; color: #C8CDD4; border-radius: 8px; padding: 8px 12px; cursor: pointer; font-weight: 600; font-size: 14px; }
+  .pic-btn:hover { border-color: #F0B90B; color: #F0B90B; }
+  .composer-preview { margin-bottom: 10px; }
+  .composer-preview img { max-width: 100%; max-height: 280px; border-radius: 10px; display: block; }
+  .composer-preview button { margin-top: 6px; }
   .post-card { background: #161A1E; border: 1px solid #1E2329; border-radius: 12px; padding: 16px 18px; margin-left: 54px; }
   .post-card h3 { color: #fff; font-size: 19px; line-height: 1.35; margin-bottom: 8px; }
   .post-card p { color: #C8CDD4; white-space: pre-wrap; word-break: break-word; }
-  .source-link { color: #F0B90B; font-size: 14px; }
   .chip-row { margin: 10px 0 0 54px; }
   .ticker-chip { display: inline-block; background: #1E2329; color: #EAECEF; border-radius: 6px; padding: 3px 10px; font-size: 13px; font-weight: 700; }
   .ticker-chip:hover { color: #F0B90B; text-decoration: none; }
@@ -140,7 +160,7 @@
   .auth-switch { text-align: center; margin-top: 16px; color: #848E9C; font-size: 14px; }
   .auth-switch button { background: none; border: none; color: #F0B90B; font-weight: 700; cursor: pointer; font: inherit; }
   footer { background: #fff; }
-  @media (max-width: 560px) { .post-card, .chip-row, .post-actions, .comments { margin-left: 0; } }
+  @media (max-width: 560px) { .post-card, .chip-row, .post-actions, .comments, .hashtag-pills, .market-bar { margin-left: 0; } }
 </style>
 </head>
 <body>
@@ -224,17 +244,32 @@
 
   <section id="composer" class="composer" hidden>
     <input id="postHeadline" type="text" maxlength="140" placeholder="Headline (optional)">
-    <textarea id="postBody" rows="3" maxlength="2000" placeholder="Share a crypto post…"></textarea>
+    <textarea id="postBody" rows="3" maxlength="2000" placeholder="Share a crypto post… $LGX and #LiLGcoin work here"></textarea>
+    <div id="composerPreview" class="composer-preview" hidden>
+      <img id="composerPreviewImg" alt="Picture to post">
+      <button type="button" id="composerPicRemove" class="pic-btn">Remove picture</button>
+    </div>
     <div class="composer-row">
       <select id="postTicker" aria-label="Ticker tag">
         <option value="">No ticker</option>
         <option>LGX</option><option>BTC</option><option>BNB</option>
         <option>ASTER</option><option>GIGGLE</option><option>SIGN</option><option>USDT</option>
       </select>
+      <button type="button" id="composerPicBtn" class="pic-btn">🖼 Picture</button>
+      <input id="composerPic" type="file" accept="image/jpeg,image/png,image/webp" hidden>
       <span id="composerMsg" class="msg" role="status"></span>
       <button id="postBtn" class="gold-btn" type="button">Post</button>
     </div>
   </section>
+
+  <nav class="channel-filters" id="channelFilters" aria-label="Filter by channel">
+    <button type="button" data-channel="" class="chip active">All channels</button>
+    <button type="button" data-channel="bitcoin" class="chip">#Bitcoin</button>
+    <button type="button" data-channel="binance" class="chip">#Binance</button>
+    <button type="button" data-channel="lilgcoin" class="chip">#LiLGcoin</button>
+    <button type="button" data-channel="satoshi" class="chip">#SatoshiNakamoto</button>
+    <button type="button" data-channel="macro" class="chip">#MarketMovers</button>
+  </nav>
 
   <nav class="ticker-filters" id="tickerFilters" aria-label="Filter by ticker">
     <button type="button" data-ticker="" class="chip active">All</button>
@@ -291,6 +326,8 @@
     token: localStorage.getItem(TOKEN_KEY) || null,
     user: null,
     ticker: "",
+    channel: "",
+    pendingImageId: null,
     offset: 0,
     loading: false,
     authMode: "login",
@@ -307,11 +344,145 @@
   }
   function timeAgo(ts) {
     var s = Math.max(1, Math.floor((Date.now() - ts) / 1000));
-    if (s < 60) return s + "s";
-    if (s < 3600) return Math.floor(s / 60) + "m";
-    if (s < 86400) return Math.floor(s / 3600) + "h";
-    if (s < 604800) return Math.floor(s / 86400) + "d";
+    if (s < 60) return s + "s ago";
+    if (s < 3600) return Math.floor(s / 60) + "m ago";
+    if (s < 86400) return Math.floor(s / 3600) + "h ago";
+    if (s < 604800) return Math.floor(s / 86400) + "d ago";
     return new Date(ts).toLocaleDateString();
+  }
+  // Verified badge A (Austin, Dec 18 2026): Twitter-style scalloped
+  // seal, LiLGcoin gold #F0B90B, black check.
+  var BADGE_POINTS = "12.00,0.80 14.43,2.92 17.60,2.30 18.65,5.35 21.70,6.40 21.08,9.57 23.20,12.00 21.08,14.43 21.70,17.60 18.65,18.65 17.60,21.70 14.43,21.08 12.00,23.20 9.57,21.08 6.40,21.70 5.35,18.65 2.30,17.60 2.92,14.43 0.80,12.00 2.92,9.57 2.30,6.40 5.35,5.35 6.40,2.30 9.57,2.92";
+  function verifiedBadge(size) {
+    size = size || 17;
+    return '<span class="verified" title="Verified" aria-label="Verified">' +
+      '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" aria-hidden="true">' +
+      '<polygon points="' + BADGE_POINTS + '" fill="#F0B90B"/>' +
+      '<path d="M8.2 12.4l2.5 2.5 5.1-5.6" fill="none" stroke="#0B0E11" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+      "</svg></span>";
+  }
+  function avatarHtml(a) {
+    if (a && a.id === "lilgcoin-news") {
+      return '<img class="avatar" src="logo.jpg" alt="LiLGcoin News">';
+    }
+    if (a && a.avatarUrl) {
+      return '<img class="avatar" src="' + esc(API + a.avatarUrl) + '" alt="">';
+    }
+    return '<span class="avatar avatar-initial">' +
+      esc(((a && a.displayName) || "?").charAt(0).toUpperCase()) + "</span>";
+  }
+  var CHANNEL_BY_TAG = {
+    bitcoin: "bitcoin", btc: "bitcoin", binance: "binance", bnb: "binance",
+    lilgcoin: "lilgcoin", lgx: "lilgcoin", satoshinakamoto: "satoshi",
+    satoshi: "satoshi", marketmovers: "macro", macro: "macro",
+  };
+  function tickerHref(ticker) {
+    // Web: LGX opens the price chart; other coins open Exchange
+    // (swap screen). In the Exchange app, cashtags/chips open that
+    // coin's chart directly.
+    return ticker === "LGX" ? "price.html" : "exchange.html";
+  }
+  // Linkify $TICKER cashtags and #Topic tags in already-escaped text.
+  function linkify(escaped) {
+    return escaped
+      .replace(/\$(LGX|BTC|BNB|ASTER|GIGGLE|SIGN|USDT)\b/g, function (m, t) {
+        return '<a class="cashtag" href="' + tickerHref(t) + '">$' + t + "</a>";
+      })
+      .replace(/#([A-Za-z0-9_]{1,30})/g, function (m, tag) {
+        var ch = CHANNEL_BY_TAG[tag.toLowerCase()];
+        return ch
+          ? '<button type="button" class="hashtag-pill tag-link" data-channel="' + ch + '">#' + tag + "</button>"
+          : "#" + tag;
+      });
+  }
+  // Live market bar data (real only; honest unavailable state).
+  // Majors via CoinGecko (same ids as price.html), LGX via the
+  // GeckoTerminal main pool. Cached per page load.
+  var marketCache = null;
+  function loadMarket() {
+    if (marketCache) return marketCache;
+    var ids = { BTC: "bitcoin", BNB: "binancecoin", ASTER: "aster-2", GIGGLE: "giggle-fund", SIGN: "sign-global", USDT: "tether" };
+    var out = {};
+    var cg = fetch("https://api.coingecko.com/api/v3/simple/price?ids=" +
+      Object.values(ids).join(",") + "&vs_currencies=usd&include_24hr_change=true")
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        Object.keys(ids).forEach(function (t) {
+          var c = j[ids[t]];
+          if (c && c.usd != null) out[t] = { price: c.usd, change24: c.usd_24h_change };
+        });
+      }).catch(function () {});
+    var lgx = fetch("https://api.geckoterminal.com/api/v2/networks/bsc/pools/0x81708da24aae60f99bcb1c5a37a9c92a07b643e4")
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var a = j && j.data && j.data.attributes;
+        if (a && a.base_token_price_usd) {
+          out.LGX = {
+            price: parseFloat(a.base_token_price_usd),
+            change24: a.price_change_percentage && a.price_change_percentage.h24 != null
+              ? parseFloat(a.price_change_percentage.h24) : null,
+          };
+        }
+      }).catch(function () {});
+    marketCache = Promise.all([cg, lgx]).then(function () { return out; });
+    return marketCache;
+  }
+  function fmtMarketPrice(p) {
+    if (p == null || isNaN(p)) return null;
+    if (p >= 1) return "$" + p.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (p >= 0.01) return "$" + p.toFixed(4);
+    return "$" + p.toFixed(8);
+  }
+  function fillMarketBars() {
+    var bars = feedList.querySelectorAll(".market-bar[data-ticker]:not([data-filled])");
+    if (!bars.length) return;
+    loadMarket().then(function (m) {
+      bars.forEach(function (bar) {
+        bar.dataset.filled = "1";
+        var t = bar.dataset.ticker, d = m[t];
+        var price = d ? fmtMarketPrice(d.price) : null;
+        if (!price) {
+          bar.innerHTML = "📊 " + esc(t) + ' <span class="chg na">price unavailable</span>';
+          return;
+        }
+        var chg = d.change24 == null || isNaN(d.change24)
+          ? '<span class="chg na">24h —</span>'
+          : '<span class="chg ' + (d.change24 < 0 ? "down" : "up") + '">' +
+            (d.change24 > 0 ? "+" : "") + d.change24.toFixed(2) + "%</span>";
+        bar.innerHTML = "📊 " + esc(t) + " " + price + " " + chg;
+      });
+    });
+  }
+  // Browser-side resize/compress before upload (KV-friendly).
+  function processImage(file, opts) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      var url = URL.createObjectURL(file);
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        var canvas = document.createElement("canvas");
+        var ctx = canvas.getContext("2d");
+        if (opts.square) {
+          var side = Math.min(img.width, img.height);
+          canvas.width = canvas.height = opts.maxPx;
+          ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side,
+            0, 0, opts.maxPx, opts.maxPx);
+        } else {
+          var scale = Math.min(1, opts.maxPx / Math.max(img.width, img.height));
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        }
+        var quality = 0.85, dataUrl = canvas.toDataURL("image/jpeg", quality);
+        while (dataUrl.length * 0.75 > opts.maxBytes && quality > 0.4) {
+          quality -= 0.12;
+          dataUrl = canvas.toDataURL("image/jpeg", quality);
+        }
+        resolve(dataUrl);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("That picture could not be read.")); };
+      img.src = url;
+    });
   }
   function api(path, opts) {
     opts = opts || {};
@@ -333,10 +504,40 @@
   function renderAuthBar() {
     var bar = $("authBar");
     if (state.user) {
-      bar.innerHTML = '<span class="who">Posting as <strong>' + esc(state.user.displayName) +
-        '</strong> <span class="handle">@' + esc(state.user.username) + '</span></span>' +
-        '<button type="button" id="logoutBtn" class="ghost-btn">Log out</button>';
+      bar.innerHTML = '<span class="who">' + avatarHtml(state.user) +
+        '<span>Posting as <strong>' + esc(state.user.displayName) + "</strong>" +
+        (state.user.verified ? verifiedBadge(16) : "") +
+        ' <span class="handle">@' + esc(state.user.username) + "</span></span></span>" +
+        '<span><button type="button" id="avatarBtn" class="pic-btn">' +
+        (state.user.avatarUrl ? "Change picture" : "Add profile picture") + "</button> " +
+        (state.user.avatarUrl
+          ? '<button type="button" id="avatarRemoveBtn" class="pic-btn">Remove</button> ' : "") +
+        '<input id="avatarPic" type="file" accept="image/jpeg,image/png,image/webp" hidden> ' +
+        '<button type="button" id="logoutBtn" class="ghost-btn">Log out</button></span>';
       $("composer").hidden = false;
+      $("avatarBtn").addEventListener("click", function () { $("avatarPic").click(); });
+      $("avatarPic").addEventListener("change", function (e) {
+        var file = e.target.files[0];
+        if (!file) return;
+        processImage(file, { square: true, maxPx: 256, maxBytes: 140 * 1024 })
+          .then(function (dataUrl) {
+            return api("/auth/avatar", { method: "POST", body: { data: dataUrl } });
+          })
+          .then(function (j) {
+            state.user = j.user;
+            localStorage.setItem(USER_KEY, JSON.stringify(j.user));
+            renderAuthBar(); loadFeed(true);
+          })
+          .catch(function (err) { alert(err.message); });
+      });
+      var removeBtn = $("avatarRemoveBtn");
+      if (removeBtn) removeBtn.addEventListener("click", function () {
+        api("/auth/avatar", { method: "DELETE" }).then(function (j) {
+          state.user = j.user;
+          localStorage.setItem(USER_KEY, JSON.stringify(j.user));
+          renderAuthBar(); loadFeed(true);
+        }).catch(function (err) { alert(err.message); });
+      });
       $("logoutBtn").addEventListener("click", function () {
         api("/auth/logout", { method: "POST" }).catch(function () {});
         state.token = null; state.user = null;
@@ -394,6 +595,30 @@
   });
 
   // ---------- composer ----------
+  $("composerPicBtn").addEventListener("click", function () { $("composerPic").click(); });
+  $("composerPic").addEventListener("change", function (e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    $("composerMsg").textContent = "Preparing picture…";
+    processImage(file, { square: false, maxPx: 1200, maxBytes: 300 * 1024 })
+      .then(function (dataUrl) {
+        return api("/images", { method: "POST", body: { data: dataUrl } })
+          .then(function (j) { return { j: j, dataUrl: dataUrl }; });
+      })
+      .then(function (res) {
+        state.pendingImageId = res.j.imageId;
+        $("composerPreviewImg").src = res.dataUrl;
+        $("composerPreview").hidden = false;
+        $("composerMsg").textContent = "";
+      })
+      .catch(function (err) { $("composerMsg").textContent = err.message; });
+    e.target.value = "";
+  });
+  $("composerPicRemove").addEventListener("click", function () {
+    state.pendingImageId = null;
+    $("composerPreview").hidden = true;
+    $("composerPreviewImg").removeAttribute("src");
+  });
   $("postBtn").addEventListener("click", function () {
     var body = $("postBody").value.trim();
     if (!body) { $("composerMsg").textContent = "Write something first."; return; }
@@ -402,38 +627,49 @@
       headline: $("postHeadline").value.trim() || undefined,
       body: body,
       ticker: $("postTicker").value || undefined,
+      imageId: state.pendingImageId || undefined,
     } }).then(function () {
       $("postHeadline").value = ""; $("postBody").value = ""; $("postTicker").value = "";
+      state.pendingImageId = null;
+      $("composerPreview").hidden = true;
       $("composerMsg").textContent = "";
-      state.ticker = ""; syncFilters(); loadFeed(true);
+      state.ticker = ""; state.channel = ""; syncFilters(); loadFeed(true);
     }).catch(function (err) {
       $("composerMsg").textContent = err.message;
     }).then(function () { $("postBtn").disabled = false; });
   });
 
   // ---------- feed ----------
-  function tickerHref(ticker) {
-    // Web: LGX chip opens the price chart; other coins open Exchange.
-    // In the Exchange app the same chip opens that coin's chart.
-    return ticker === "LGX" ? "price.html" : "exchange.html";
-  }
   function postHtml(p) {
     var a = p.author || {};
-    var avatar = a.id === "lilgcoin-news"
-      ? '<img class="avatar" src="logo.jpg" alt="LiLGcoin News">'
-      : '<span class="avatar avatar-initial">' + esc((a.displayName || "?").charAt(0).toUpperCase()) + "</span>";
-    var verified = a.verified ? ' <span class="verified" title="Verified">✓</span>' : "";
-    var headline = p.headline ? '<h3>' + esc(p.headline) + "</h3>" : "";
-    var source = p.url && a.id === "lilgcoin-news"
-      ? ' <a class="source-link" href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer">Source</a>' : "";
+    var isNews = a.id === "lilgcoin-news";
+    var verified = a.verified ? verifiedBadge(17) : "";
+    var headline = p.headline ? '<h3>' + linkify(esc(p.headline)) + "</h3>" : "";
+    // No "Source" line (Austin, Dec 18 2026): hashtag topics instead.
+    var image = p.imageUrl
+      ? '<img class="post-image" src="' + esc(API + p.imageUrl) + '" alt="Post picture" loading="lazy">'
+      : "";
+    var tags = (p.hashtags && p.hashtags.length) ? p.hashtags : [];
+    var pills = tags.map(function (tag) {
+      var ch = CHANNEL_BY_TAG[String(tag).replace(/^#/, "").toLowerCase()] || p.channel || "";
+      return '<button type="button" class="hashtag-pill tag-link" data-channel="' +
+        esc(ch) + '">' + esc(tag) + "</button>";
+    }).join("");
     var chip = p.ticker
       ? '<a class="ticker-chip" href="' + tickerHref(p.ticker) + '">' + esc(p.ticker) + "</a>" : "";
+    var marketBar = isNews && p.ticker
+      ? '<a class="market-bar" data-ticker="' + esc(p.ticker) + '" href="' +
+        tickerHref(p.ticker) + '">📊 ' + esc(p.ticker) +
+        ' <span class="chg na">loading price…</span></a>'
+      : "";
     return '<article class="post" id="post-' + esc(p.id) + '">' +
-      '<div class="post-head">' + avatar +
+      '<div class="post-head">' + avatarHtml(a) +
         '<div><span class="author">' + esc(a.displayName || "Unknown") + verified + "</span>" +
         ' <span class="handle">@' + esc(a.username || "") + "</span>" +
         ' <span class="dot">·</span> <time>' + timeAgo(p.createdAt) + "</time></div></div>" +
-      '<div class="post-card">' + headline + "<p>" + esc(p.body) + source + "</p></div>" +
+      '<div class="post-card">' + headline + "<p>" + linkify(esc(p.body)) + "</p>" + image + "</div>" +
+      (pills ? '<div class="hashtag-pills">' + pills + "</div>" : "") +
+      marketBar +
       (chip ? '<div class="chip-row">' + chip + "</div>" : "") +
       '<div class="post-actions">' +
         '<button type="button" class="act comment-btn" data-id="' + esc(p.id) + '">💬 <span>' + (p.commentCount || 0) + "</span></button>" +
@@ -444,13 +680,23 @@
       "</article>";
   }
   function syncFilters() {
-    var btns = $("tickerFilters").querySelectorAll(".chip");
-    btns.forEach(function (b) { b.classList.toggle("active", b.dataset.ticker === state.ticker); });
+    $("tickerFilters").querySelectorAll(".chip").forEach(function (b) {
+      b.classList.toggle("active", b.dataset.ticker === state.ticker);
+    });
+    $("channelFilters").querySelectorAll(".chip").forEach(function (b) {
+      b.classList.toggle("active", b.dataset.channel === state.channel);
+    });
   }
   $("tickerFilters").addEventListener("click", function (e) {
     var btn = e.target.closest(".chip");
     if (!btn) return;
     state.ticker = btn.dataset.ticker;
+    syncFilters(); loadFeed(true);
+  });
+  $("channelFilters").addEventListener("click", function (e) {
+    var btn = e.target.closest(".chip");
+    if (!btn) return;
+    state.channel = btn.dataset.channel;
     syncFilters(); loadFeed(true);
   });
   loadMore.addEventListener("click", function () { loadFeed(false); });
@@ -462,16 +708,18 @@
     feedStatus.textContent = reset ? "Loading feed…" : "Loading more…";
     feedStatus.hidden = false;
     var q = "/feed?limit=20&offset=" + state.offset +
-      (state.ticker ? "&ticker=" + encodeURIComponent(state.ticker) : "");
+      (state.ticker ? "&ticker=" + encodeURIComponent(state.ticker) : "") +
+      (state.channel ? "&channel=" + encodeURIComponent(state.channel) : "");
     api(q).then(function (j) {
       if (reset && !j.posts.length) {
-        feedStatus.textContent = state.ticker
-          ? "No " + state.ticker + " posts yet. Be the first to post."
+        feedStatus.textContent = (state.ticker || state.channel)
+          ? "No posts in this filter yet. Be the first to post."
           : "No posts yet. Be the first to post.";
       } else {
         feedStatus.hidden = true;
       }
       feedList.insertAdjacentHTML("beforeend", j.posts.map(postHtml).join(""));
+      fillMarketBars();
       state.offset = j.nextOffset == null ? state.offset + j.posts.length : j.nextOffset;
       loadMore.hidden = j.nextOffset == null;
       if (location.hash && reset) {
@@ -485,6 +733,13 @@
   }
 
   feedList.addEventListener("click", function (e) {
+    var tagLink = e.target.closest(".tag-link");
+    if (tagLink && tagLink.dataset.channel) {
+      state.channel = tagLink.dataset.channel;
+      syncFilters(); loadFeed(true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
     var like = e.target.closest(".like-btn");
     var share = e.target.closest(".share-btn");
     var commentBtn = e.target.closest(".comment-btn");
@@ -514,9 +769,10 @@
     box.innerHTML = '<p class="muted">Loading comments…</p>';
     api("/posts/" + postId + "/comments").then(function (j) {
       var html = j.comments.map(function (c) {
-        return '<div class="comment"><strong>' + esc(c.author.displayName) + "</strong> " +
+        return '<div class="comment"><strong>' + esc(c.author.displayName) + "</strong>" +
+          (c.author.verified ? verifiedBadge(14) : "") + " " +
           '<span class="handle">@' + esc(c.author.username) + "</span> · " + timeAgo(c.createdAt) +
-          "<p>" + esc(c.body) + "</p></div>";
+          "<p>" + linkify(esc(c.body)) + "</p></div>";
       }).join("") || '<p class="muted">No comments yet.</p>';
       if (state.user) {
         html += '<form class="comment-form"><input type="text" maxlength="500" placeholder="Add a comment…" required>' +
