@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Market Dashboard - LiLGcoin</title>
+<meta name="description" content="LiLGcoin market dashboard: LGX, Bitcoin and BNB live prices, Fear &amp; Greed, Quantum Fear Index, old Bitcoin waking up, Satoshi Watch, trade flow and liquidations.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LiLGcoin">
+<meta property="og:title" content="Market Dashboard - LiLGcoin">
+<meta property="og:description" content="LGX, BTC and BNB live: fear gauges, old Bitcoin, Satoshi Watch, trade flow, liquidations.">
+<meta property="og:url" content="https://lilgcoin.org/dashboard.html">
+<meta property="og:image" content="https://lilgcoin.org/og-image.png">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#0B0E11; color:#EAECEF; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; line-height:1.55; }
+  a { color:#F0B90B; text-decoration:none; } a:hover { text-decoration:underline; }
+  header { background:#fff; border-bottom:1px solid #e5e5e5; }
+  .nav { max-width:1180px; margin:0 auto; display:flex; flex-wrap:wrap; align-items:center; gap:6px 26px; padding:14px 20px; }
+  .nav .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:20px; color:#333; margin-right:auto; }
+  .nav .brand img { width:36px; height:36px; border-radius:50%; }
+  .nav a { color:#555; font-size:15px; } .nav a:hover { color:#c89300; }
+  .menu-btn { display:none; margin-left:auto; background:none; border:none; cursor:pointer; padding:8px 4px; }
+  .mobile-menu { display:none; background:#0e1116; padding:6px 20px 22px; }
+  .mobile-menu.open { display:block; }
+  .mobile-menu a.direct { display:block; color:#fff; font-size:19px; padding:16px 4px; border-bottom:1px solid #1e242e; }
+  @media (min-width:861px){ .mobile-menu{display:none!important;} }
+  @media (max-width:860px){ .nav>a:not(.brand){display:none;} .menu-btn{display:block;} }
+  footer { background:#fff; border-top:1px solid #e5e5e5; padding:30px 20px 44px; text-align:center; }
+  .footer-cols { display:flex; flex-wrap:wrap; gap:24px 32px; max-width:1100px; margin:0 auto 28px; text-align:left; }
+  .footer-col { flex:1 1 160px; } .footer-col h4{font-size:17px;color:#222;margin-bottom:10px;}
+  .footer-col a{display:block;color:#555;font-size:15px;margin-bottom:8px;}
+  footer p{color:#999;font-size:14px;}
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 16px 64px;}
+  .dash-head h1{color:#fff;font-size:32px;} .dash-head p{color:#9AA3AD;margin:4px 0 18px;}
+  .dash-head strong{color:#F0B90B;}
+  .alert-banner{display:none;background:linear-gradient(90deg,#7a0d0d,#b91c1c,#7a0d0d);border:2px solid #F6465D;border-radius:14px;padding:18px 20px;margin-bottom:18px;color:#fff;}
+  .alert-banner.show{display:block;animation:pulse 1.6s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(246,70,93,.0)}50%{box-shadow:0 0 26px 4px rgba(246,70,93,.55)}}
+  .alert-banner h2{font-size:24px;letter-spacing:.4px;} .alert-banner a{color:#FFD54A;font-weight:700;}
+  .strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px;scrollbar-width:thin;}
+  .tick{flex:none;background:#161A1E;border:1px solid #1E2329;border-radius:10px;padding:9px 14px;font-size:14px;white-space:nowrap;}
+  .tick b{color:#fff;} .up{color:#0ECB81;} .down{color:#F6465D;} .muted{color:#848E9C;}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;}
+  .panel{background:#161A1E;border:1px solid #1E2329;border-radius:14px;padding:18px;min-width:0;}
+  .panel h2{font-size:15px;letter-spacing:1.2px;color:#C8CDD4;text-transform:uppercase;margin-bottom:12px;}
+  .panel h2 .live{color:#0ECB81;font-size:11px;letter-spacing:0;}
+  .span4{grid-column:span 4;} .span6{grid-column:span 6;} .span8{grid-column:span 8;} .span12{grid-column:span 12;}
+  @media(max-width:900px){.span4,.span6,.span8{grid-column:span 12;}}
+  .hero-prices{display:flex;flex-wrap:wrap;gap:26px;align-items:flex-end;}
+  .hp .sym{color:#848E9C;font-size:13px;font-weight:700;letter-spacing:1px;}
+  .hp .price{color:#fff;font-size:34px;font-weight:800;line-height:1.15;}
+  .hp.lgx .price{color:#F0B90B;font-size:42px;}
+  .gauge-box{text-align:center;} .gauge-val{font-size:44px;font-weight:800;color:#fff;line-height:1;}
+  .gauge-band{font-size:17px;font-weight:800;letter-spacing:2px;text-transform:uppercase;}
+  .bar-row{display:grid;grid-template-columns:92px 1fr 44px;gap:10px;align-items:center;margin:7px 0;font-size:14px;color:#C8CDD4;}
+  .bar{height:10px;background:#0B0E11;border-radius:99px;overflow:hidden;}
+  .bar i{display:block;height:100%;border-radius:99px;background:#F0B90B;}
+  .big-num{font-size:38px;font-weight:800;color:#fff;line-height:1.1;}
+  .rows{font-size:14px;} .rows .r{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #1E2329;}
+  .rows .r:last-child{border-bottom:none;}
+  .flow-bar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:#2B3139;margin:10px 0;}
+  .flow-bar .buys{background:#0ECB81;} .flow-bar .sells{background:#F6465D;}
+  .trade{font-variant-numeric:tabular-nums;}
+  .whale{background:rgba(240,185,11,.14);border-radius:6px;padding-left:6px;padding-right:6px;}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;}
+  .tile{background:#0B0E11;border:1px solid #1E2329;border-radius:10px;padding:12px;}
+  .tile .k{color:#848E9C;font-size:12px;text-transform:uppercase;letter-spacing:1px;}
+  .tile .v{color:#fff;font-size:21px;font-weight:800;}
+  .news-item{padding:9px 0;border-bottom:1px solid #1E2329;} .news-item:last-child{border-bottom:none;}
+  .news-item b{color:#fff;} .news-item .meta{color:#848E9C;font-size:13px;}
+  .credit{color:#848E9C;font-size:13px;margin-top:10px;}
+  .unavail{color:#848E9C;padding:14px 0;}
+  .satoshi-count{color:#F0B90B;}
+  .range-track{height:8px;background:#2B3139;border-radius:99px;position:relative;margin:10px 0 4px;}
+  .range-dot{position:absolute;top:-4px;width:4px;height:16px;background:#F0B90B;border-radius:2px;}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a class="brand" href="index.html"><img src="logo.jpg" alt="LiLGcoin logo">LiLGcoin</a>
+    <a href="index.html">Introduction</a><a href="index.html#buy">Get Started</a>
+    <a href="whitepaper.html">White Paper</a><a href="price.html">Price</a><a href="faq.html">FAQ</a>
+    <a href="https://github.com/lilg777/lilgcoin">GitHub</a><a href="buy-lgx.html">Buy LGX</a>
+    <a href="magazine.html">Magazine</a><a href="games.html">Games</a><a href="earn-lgx.html">Trivia</a>
+    <a href="exchange.html">Exchange</a><a href="feed.html">Feed</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="mobileMenu"><svg width="26" height="18" viewBox="0 0 26 18" fill="none" aria-hidden="true"><path d="M1 1h24M1 9h24M1 17h24" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+<nav class="mobile-menu" id="mobileMenu">
+  <a class="direct" href="price.html">Price</a><a class="direct" href="feed.html">Feed</a>
+  <a class="direct" href="exchange.html">Exchange</a><a class="direct" href="buy-lgx.html">Buy LGX</a>
+  <a class="direct" href="faq.html">FAQ</a>
+</nav>
+<script>
+  (function(){var b=document.getElementById('menuBtn'),m=document.getElementById('mobileMenu');
+    if(b&&m)b.addEventListener('click',function(){var o=m.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');});})();
+</script>
+
+<main class="wrap">
+  <div class="dash-head">
+    <h1>Market Dashboard</h1>
+    <p><strong>LGX</strong>, Bitcoin and BNB live — fear gauges, old Bitcoin waking up, <strong>Satoshi Watch</strong>, trade flow and liquidations. Real data only; a panel that can't load says so.</p>
+  </div>
+
+  <div id="satoshiAlert" class="alert-banner" role="alert"></div>
+
+  <div class="strip" id="tickerStrip"><span class="tick muted">Loading tickers…</span></div>
+
+  <div class="grid">
+    <section class="panel span12">
+      <h2>LiLGcoin · Bitcoin · BNB</h2>
+      <div class="hero-prices">
+        <div class="hp lgx"><div class="sym">LGX / USD</div><div class="price" id="lgxPrice">—</div><div id="lgxChange" class="muted">loading…</div></div>
+        <div class="hp"><div class="sym">BTC / USDT</div><div class="price" id="btcPrice">—</div><div id="btcChange" class="muted">loading…</div></div>
+        <div class="hp"><div class="sym">BNB / USDT</div><div class="price" id="bnbPrice">—</div><div id="bnbChange" class="muted">loading…</div></div>
+      </div>
+      <p class="credit">LGX: GeckoTerminal (PancakeSwap LGX/BTCB pool, thin liquidity — small trades move it). BTC/BNB: Binance public market data.</p>
+    </section>
+
+    <section class="panel span4 gauge-box">
+      <h2>Bitcoin Fear &amp; Greed</h2>
+      <div id="fgGauge"><p class="unavail">Loading…</p></div>
+      <p class="credit">Data: <a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener">alternative.me</a></p>
+    </section>
+
+    <section class="panel span8">
+      <h2>Quantum Fear Index</h2>
+      <div id="qfiBox"><p class="unavail">Loading…</p></div>
+      <p class="credit">Data: <a href="https://cryptoreaper.app/quantum" target="_blank" rel="noopener">cryptoreaper.app/quantum</a> — free feed used with credit. A gauge of fear, not a forecast.</p>
+    </section>
+
+    <section class="panel span6">
+      <h2>Old Bitcoin Waking Up</h2>
+      <div id="oldBtcBox"><p class="unavail">Loading…</p></div>
+      <p class="credit">Pre-2012 coins moving, via the Quantum Fear Index canary feed (cryptoreaper.app). Old coins move for many reasons — a move is not a theft.</p>
+    </section>
+
+    <section class="panel span6">
+      <h2>👁 Satoshi Watch</h2>
+      <div id="satoshiBox"><p class="unavail">Loading…</p></div>
+      <p class="credit">Watching known/attributed Satoshi wallets: genesis + block 9 (verified) and the Patoshi-pattern coinbase set (Lerner/Lopp research — forensic attribution, not cryptographic proof). Any movement fires a special alert at the top of this page.</p>
+    </section>
+
+    <section class="panel span6">
+      <h2>Trade Flow · BTC · Last 5 Min <span class="live" id="flowLive"></span></h2>
+      <div id="flowBox"><p class="unavail">Connecting to Binance trade stream…</p></div>
+    </section>
+
+    <section class="panel span6">
+      <h2>Liquidations · BTC Futures <span class="live" id="liqLive"></span></h2>
+      <div id="liqBox"><p class="unavail">Connecting to Binance liquidation stream…</p></div>
+      <p class="credit">Real forced liquidations from Binance futures public stream.</p>
+    </section>
+
+    <section class="panel span12">
+      <h2>Market Stats · BTC</h2>
+      <div class="tiles" id="statTiles"><p class="unavail">Loading…</p></div>
+    </section>
+
+    <section class="panel span12">
+      <h2>LiLGcoin News</h2>
+      <div id="newsBox"><p class="unavail">Loading…</p></div>
+      <p class="credit"><a href="feed.html">Open the Feed →</a></p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="footer-cols">
+    <div class="footer-col"><h4>Introduction:</h4>
+      <a href="individuals.html">Individuals</a><a href="businesses.html">Businesses</a>
+      <a href="developers.html">Developers</a><a href="whitepaper.html">White Paper</a></div>
+    <div class="footer-col"><h4>Resources:</h4>
+      <a href="faq.html">FAQ</a><a href="glossary.html">Glossary</a>
+      <a href="wallets.html">Choose your wallet</a><a href="accept-lgx.html">Accept LGX</a>
+      <a href="https://github.com/lilg777/lilgcoin">GitHub</a></div>
+    <div class="footer-col"><h4>Participate:</h4>
+      <a href="buy-lgx.html">Buy LGX</a><a href="sell-lgx.html">Sell LGX</a>
+      <a href="community.html">Community</a><a href="magazine.html">Magazine</a>
+      <a href="earn-lgx.html">Trivia</a><a href="feed.html">Feed</a></div>
+    <div class="footer-col"><h4>Other:</h4>
+      <a href="price.html">Price</a><a href="index.html">About LiLGcoin</a>
+      <a href="mailto:lilgcoinx@gmail.com">Contact</a></div>
+  </div>
+  <p>Not financial advice. Dashboard data comes from third-party public feeds and can lag or fail; verify before acting.</p>
+</footer>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtUsd=(n,d)=>"$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const chgHtml=p=>{p=Number(p);if(!isFinite(p))return '<span class="muted">24h —</span>';
+  return '<span class="'+(p>=0?"up":"down")+'">'+(p>=0?"+":"")+p.toFixed(2)+'% 24h</span>';};
+async function getJson(url){const r=await fetch(url);if(!r.ok)throw new Error(r.status);return r.json();}
+function gaugeSvg(value,color){
+  const v=Math.max(0,Math.min(100,Number(value)||0)), ang=Math.PI*(1-v/100);
+  const x=100+78*Math.cos(ang), y=96-78*Math.sin(ang);
+  const arc=(a,b,c)=>{const p=t=>[100+78*Math.cos(Math.PI*(1-t/100)),96-78*Math.sin(Math.PI*(1-t/100))];
+    const [x1,y1]=p(a),[x2,y2]=p(b);
+    return '<path d="M'+x1.toFixed(1)+' '+y1.toFixed(1)+' A78 78 0 0 1 '+x2.toFixed(1)+' '+y2.toFixed(1)+'" stroke="'+c+'" stroke-width="15" fill="none" stroke-linecap="round"/>';};
+  return '<svg viewBox="0 0 200 108" width="220" role="img" aria-label="Gauge '+v+' of 100">'
+    +arc(2,24,"#F6465D")+arc(27,49,"#F0B90B")+arc(52,74,"#8BC34A")+arc(77,98,"#0ECB81")
+    +'<line x1="100" y1="96" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#fff" stroke-width="3"/>'
+    +'<circle cx="100" cy="96" r="6" fill="#fff"/></svg>';
+}
+
+/* ---- Prices + ticker strip + stats ---- */
+let btc24=null, tradedPastMinute=0;
+async function loadPrices(){
+  try{
+    const pool=await getJson("https://api.geckoterminal.com/api/v2/networks/bsc/pools/0x81708da24aae60f99bcb1c5a37a9c92a07b643e4");
+    const a=pool.data.attributes;
+    $("lgxPrice").textContent="$"+Number(a.base_token_price_usd).toFixed(8);
+    $("lgxChange").innerHTML=chgHtml(a.price_change_percentage&&a.price_change_percentage.h24)
+      +' <span class="muted">· pool '+fmtUsd(a.reserve_in_usd,0)+'</span>';
+  }catch(e){ $("lgxPrice").textContent="—"; $("lgxChange").textContent="price unavailable"; }
+  for(const [sym,priceEl,chgEl] of [["BTCUSDT","btcPrice","btcChange"],["BNBUSDT","bnbPrice","bnbChange"]]){
+    try{
+      const t=await getJson("https://data-api.binance.vision/api/v3/ticker/24hr?symbol="+sym);
+      if(sym==="BTCUSDT")btc24=t;
+      $(priceEl).textContent=fmtUsd(t.lastPrice,2);
+      $(chgEl).innerHTML=chgHtml(t.priceChangePercent);
+    }catch(e){ $(chgEl).textContent="price unavailable"; }
+  }
+  try{
+    const cg=await getJson("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,binancecoin,aster-2,giggle-fund,sign-global&vs_currencies=usd&include_24hr_change=true");
+    const names={bitcoin:"BTC",binancecoin:"BNB","aster-2":"ASTER","giggle-fund":"GIGGLE","sign-global":"SIGN"};
+    $("tickerStrip").innerHTML=Object.keys(names).filter(k=>cg[k]).map(k=>
+      '<span class="tick"><b>'+names[k]+'</b> '+fmtUsd(cg[k].usd,cg[k].usd<1?4:2)+' '+chgHtml(cg[k].usd_24h_change)+'</span>').join("")
+      ||'<span class="tick muted">Tickers unavailable</span>';
+  }catch(e){ $("tickerStrip").innerHTML='<span class="tick muted">Tickers unavailable</span>'; }
+  loadStats();
+}
+async function loadStats(){
+  const tiles=[];
+  if(btc24){
+    const lo=+btc24.lowPrice,hi=+btc24.highPrice,last=+btc24.lastPrice;
+    const pct=hi>lo?Math.max(0,Math.min(100,(last-lo)/(hi-lo)*100)):50;
+    tiles.push('<div class="tile"><div class="k">Day range</div><div class="v" style="font-size:16px">'+fmtUsd(lo,0)+' – '+fmtUsd(hi,0)+'</div><div class="range-track"><div class="range-dot" style="left:'+pct+'%"></div></div></div>');
+    tiles.push('<div class="tile"><div class="k">24h volume</div><div class="v">'+Number(btc24.volume).toLocaleString("en-US",{maximumFractionDigits:0})+' BTC</div></div>');
+  }
+  tiles.push('<div class="tile"><div class="k">Traded past minute</div><div class="v" id="tileMinute">'+tradedPastMinute.toFixed(2)+' BTC</div></div>');
+  try{
+    const oi=await getJson("https://fapi.binance.com/fapi/v1/openInterest?symbol=BTCUSDT");
+    if(oi.openInterest)tiles.push('<div class="tile"><div class="k">Open interest (Binance)</div><div class="v">'+Number(oi.openInterest).toLocaleString("en-US",{maximumFractionDigits:0})+' BTC</div></div>');
+  }catch(e){/* tile omitted when endpoint unavailable */}
+  try{
+    const kl=await getJson("https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1h&limit=100");
+    const closes=kl.map(k=>+k[4]); let gains=0,losses=0;
+    for(let i=closes.length-14;i<closes.length;i++){const d=closes[i]-closes[i-1];if(d>0)gains+=d;else losses-=d;}
+    if(gains+losses>0){const rsi=100-100/(1+(losses===0?100:gains/losses));
+      tiles.push('<div class="tile"><div class="k">RSI 14 · 1h</div><div class="v">'+rsi.toFixed(1)+'</div></div>');}
+  }catch(e){/* omitted */}
+  $("statTiles").innerHTML=tiles.join("")||'<p class="unavail">Stats unavailable</p>';
+}
+
+/* ---- Fear & Greed + Quantum Fear + Old BTC ---- */
+async function loadFearGreed(){
+  try{
+    const d=await getJson("https://api.alternative.me/fng/?limit=1");
+    const v=d.data[0];
+    $("fgGauge").innerHTML=gaugeSvg(v.value)
+      +'<div class="gauge-val">'+esc(v.value)+'</div><div class="gauge-band" style="color:#F0B90B">'+esc(v.value_classification)+'</div>'
+      +'<p class="muted">Bitcoin sentiment, updated daily</p>';
+  }catch(e){ $("fgGauge").innerHTML='<p class="unavail">Fear &amp; Greed unavailable right now.</p>'; }
+}
+const QFI_BAND_COLOR={Calm:"#0ECB81",Watching:"#FCD535",Worried:"#F0B90B",Panic:"#F6465D"};
+async function loadQfi(){
+  try{
+    const d=await getJson("https://cryptoreaper.app/api/qfi?latest=1");
+    const q=d.latest||d, parts=q.parts||{}, weights=q.weights||{};
+    const rows=[["News","news"],["Market","market"],["Attention","attention"],["Early BTC","canary"],["Q stocks","stocks"]]
+      .map(([label,k])=>'<div class="bar-row"><span>'+label+(weights[k]?' <span class="muted">'+weights[k]+'%</span>':'')+'</span>'
+        +'<span class="bar"><i style="width:'+Math.max(0,Math.min(100,Number(parts[k])||0))+'%"></i></span>'
+        +'<span>'+(parts[k]==null?"—":Math.round(parts[k]))+'</span></div>').join("");
+    $("qfiBox").innerHTML='<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:center">'
+      +'<div class="gauge-box">'+gaugeSvg(q.value)+'<div class="gauge-val">'+Math.round(q.value)+'</div>'
+      +'<div class="gauge-band" style="color:'+(QFI_BAND_COLOR[q.band]||"#F0B90B")+'">'+esc(q.band)+'</div>'
+      +'<p class="muted">vs yesterday '+(q.change>0?"+":"")+esc(q.change)+'</p></div>'
+      +'<div style="flex:1;min-width:240px">'+rows+'</div></div>';
+    const inp=q.inputs||{}, events=(d.canaryEvents||q.canaryEvents||[]).slice(0,6);
+    $("oldBtcBox").innerHTML='<div class="big-num">'+esc(inp.canaryEarlyBtc==null?"—":inp.canaryEarlyBtc)+' BTC</div>'
+      +'<p class="muted">moved in the last 24h · watched through block '+esc(inp.lastBlock||"—")+'</p>'
+      +'<div class="rows" style="margin-top:10px"><div class="r"><span class="muted">Latest moves</span><span class="muted">amount · mined block</span></div>'
+      +(events.length?events.map(ev=>'<div class="r"><span>'+new Date(ev.t).toLocaleDateString("en-US",{month:"short",day:"numeric"})+' · block '+esc(ev.height)+'</span><span><b style="color:#F0B90B">'+esc(ev.btc)+' BTC</b> <span class="muted">from '+(ev.from||[]).map(b=>"#"+esc(b)).join(", ")+'</span></span></div>').join("")
+        :'<div class="r"><span class="muted">No recent moves in feed</span></div>')
+      +'</div>';
+  }catch(e){
+    $("qfiBox").innerHTML='<p class="unavail">Quantum Fear Index unavailable right now.</p>';
+    $("oldBtcBox").innerHTML='<p class="unavail">Old BTC feed unavailable right now.</p>';
+  }
+}
+
+/* ---- Satoshi Watch (worker; see worker/src/index.js) ---- */
+const SATOSHI_API="https://lilgcoin-satoshi.lilgcoin.workers.dev/satoshi.json";
+async function loadSatoshi(){
+  try{
+    const d=await getJson(SATOSHI_API);
+    const events=d.events||[];
+    if(events.length){
+      const ev=events[events.length-1];
+      const banner=$("satoshiAlert");
+      banner.innerHTML='<h2>🚨 SATOSHI WALLET MOVEMENT</h2><p><b>'+esc(ev.amountBtc)+' BTC</b> moved from '
+        +esc(ev.tier==="verified"?"a verified Satoshi address":"a Patoshi-pattern (attributed Satoshi) address")
+        +' <code>'+esc(ev.address)+'</code> (mined block '+esc(ev.minedBlock)+') in block '+esc(ev.blockHeight)
+        +'. <a href="'+esc(ev.txUrl)+'" target="_blank" rel="noopener">View transaction →</a></p>';
+      banner.classList.add("show");
+    }
+    $("satoshiBox").innerHTML='<div class="big-num satoshi-count">'+Number(d.watchedCount).toLocaleString()+'</div>'
+      +'<p class="muted">known/attributed Satoshi wallets watched ('+esc(d.verifiedCount)+' verified + '
+      +Number(d.patoshiCount).toLocaleString()+' Patoshi-pattern)</p>'
+      +'<div class="rows" style="margin-top:10px">'
+      +'<div class="r"><span>Status</span><span>'+(events.length?'<b class="down">MOVEMENT DETECTED</b>':'<b class="up">No movement detected</b>')+'</span></div>'
+      +'<div class="r"><span>Last block checked</span><span>'+esc(d.lastCheckedBlock==null?"arming…":d.lastCheckedBlock)+'</span></div>'
+      +'<div class="r"><span>Last check</span><span>'+esc(d.lastRunAt?new Date(d.lastRunAt).toLocaleString():"—")+'</span></div>'
+      +(d.lastError?'<div class="r"><span class="down">Watcher error</span><span class="muted">'+esc(d.lastError)+'</span></div>':"")
+      +'</div>'
+      +(events.length?'<div class="rows" style="margin-top:8px">'+events.slice(-5).reverse().map(ev=>
+        '<div class="r"><span><b class="down">'+esc(ev.amountBtc)+' BTC</b> · block '+esc(ev.blockHeight)+'</span><a href="'+esc(ev.txUrl)+'" target="_blank" rel="noopener">tx →</a></div>').join("")+'</div>':"");
+  }catch(e){
+    $("satoshiBox").innerHTML='<p class="unavail">Satoshi Watch feed unavailable right now. The watcher checks every new Bitcoin block for spends from known/attributed Satoshi wallets; if one ever moves, a special alert appears at the top of this page.</p>';
+  }
+}
+
+/* ---- Trade flow (Binance aggTrade WS) ---- */
+const trades=[]; // {t, price, qty, buy}
+function renderFlow(){
+  const now=Date.now(), win=trades.filter(x=>now-x.t<5*60*1000);
+  let buy=0,sell=0; for(const x of win){if(x.buy)buy+=x.qty;else sell+=x.qty;}
+  tradedPastMinute=trades.filter(x=>now-x.t<60*1000).reduce((s,x)=>s+x.qty,0);
+  const tm=$("tileMinute"); if(tm)tm.textContent=tradedPastMinute.toFixed(2)+" BTC";
+  const total=buy+sell, bp=total?buy/total*100:50;
+  $("flowBox").innerHTML='<div style="display:flex;justify-content:space-between"><span class="up"><b>Buys '+bp.toFixed(0)+'%</b> · '+buy.toFixed(1)+' BTC</span>'
+    +'<span class="down">'+sell.toFixed(1)+' BTC · <b>Sells '+(100-bp).toFixed(0)+'%</b></span></div>'
+    +'<div class="flow-bar"><div class="buys" style="width:'+bp+'%"></div><div class="sells" style="width:'+(100-bp)+'%"></div></div>'
+    +'<div class="rows trade">'+trades.slice(-8).reverse().map(x=>
+      '<div class="r'+(x.qty>=0.5?" whale":"")+'"><span class="muted">'+new Date(x.t).toLocaleTimeString("en-GB")+'</span>'
+      +'<span>'+fmtUsd(x.price,1)+'</span><span>'+x.qty.toFixed(3)+(x.qty>=0.5?" 🐋":"")+'</span>'
+      +'<span class="'+(x.buy?"up":"down")+'"><b>'+(x.buy?"BUY":"SELL")+'</b></span></div>').join("")+'</div>';
+}
+function connectFlow(){
+  let ws; try{ ws=new WebSocket("wss://stream.binance.com:9443/ws/btcusdt@aggTrade"); }
+  catch(e){ $("flowBox").innerHTML='<p class="unavail">Trade stream unavailable.</p>'; return; }
+  ws.onopen=()=>{$("flowLive").textContent="● LIVE";};
+  ws.onmessage=ev=>{ try{const d=JSON.parse(ev.data);
+    trades.push({t:d.T||Date.now(),price:+d.p,qty:+d.q,buy:!d.m});
+    while(trades.length&&Date.now()-trades[0].t>6*60*1000)trades.shift();
+    renderFlow(); }catch(e){} };
+  ws.onclose=()=>{$("flowLive").textContent="reconnecting…";setTimeout(connectFlow,4000);};
+  ws.onerror=()=>{try{ws.close();}catch(e){}};
+}
+
+/* ---- Liquidations (Binance futures forceOrder WS) ---- */
+const liqs=[]; // {t, side(long liquidated?), usd, price}
+function renderLiq(){
+  const now=Date.now(), win=liqs.filter(x=>now-x.t<60*60*1000);
+  let longs=0,shorts=0; for(const x of win){if(x.long)longs+=x.usd;else shorts+=x.usd;}
+  $("liqBox").innerHTML='<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">'
+    +'<span>1H: <b class="down">Longs '+fmtUsd(longs,0)+'</b></span><span><b class="up">Shorts '+fmtUsd(shorts,0)+'</b></span></div>'
+    +'<div class="rows trade" style="margin-top:8px">'
+    +(liqs.length?liqs.slice(-8).reverse().map(x=>
+      '<div class="r"><span class="muted">'+new Date(x.t).toLocaleTimeString("en-GB")+'</span>'
+      +'<span class="'+(x.long?"down":"up")+'"><b>'+(x.long?"Long":"Short")+'</b></span>'
+      +'<span>'+fmtUsd(x.usd,0)+'</span><span class="muted">'+fmtUsd(x.price,0)+'</span></div>').join("")
+      :'<div class="r"><span class="muted">Listening — no BTC liquidations yet this session</span></div>')
+    +'</div>';
+}
+function connectLiq(){
+  let ws; try{ ws=new WebSocket("wss://fstream.binance.com/ws/!forceOrder@arr"); }
+  catch(e){ $("liqBox").innerHTML='<p class="unavail">Liquidation stream unavailable.</p>'; return; }
+  ws.onopen=()=>{$("liqLive").textContent="● LIVE"; renderLiq();};
+  ws.onmessage=ev=>{ try{const d=JSON.parse(ev.data), o=d.o;
+    if(o&&o.s==="BTCUSDT"){ liqs.push({t:o.T||Date.now(),long:o.S==="SELL",usd:(+o.q)*(+o.ap||+o.p),price:+o.ap||+o.p});
+      while(liqs.length&&Date.now()-liqs[0].t>65*60*1000)liqs.shift(); renderLiq(); } }catch(e){} };
+  ws.onclose=()=>{$("liqLive").textContent="reconnecting…";setTimeout(connectLiq,4000);};
+  ws.onerror=()=>{try{ws.close();}catch(e){}};
+}
+
+/* ---- LiLGcoin News strip ---- */
+async function loadNews(){
+  try{
+    const d=await getJson("https://lilgcoin-feed.lilgcoin.workers.dev/news.json");
+    $("newsBox").innerHTML=(d||[]).slice(0,5).map(p=>
+      '<div class="news-item"><b>'+esc(p.headline)+'</b><div class="meta">'
+      +esc((p.hashtags||[]).join(" "))+' · '+esc(new Date(p.publishedAt).toLocaleString())+'</div></div>').join("")
+      ||'<p class="unavail">No headlines yet.</p>';
+  }catch(e){ $("newsBox").innerHTML='<p class="unavail">News unavailable right now.</p>'; }
+}
+
+loadPrices(); loadFearGreed(); loadQfi(); loadSatoshi(); loadNews();
+connectFlow(); connectLiq();
+setInterval(loadPrices,60000); setInterval(loadQfi,10*60*1000);
+setInterval(loadSatoshi,60000); setInterval(loadNews,5*60*1000);
+setInterval(renderFlow,15000);
+</script>
+</body>
+</html>
