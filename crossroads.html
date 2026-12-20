@@ -375,6 +375,30 @@
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
+// HTML entities in stored post text (Austin spotted Dec 19, 2026
+  // 11:07pm: "exchange&#39;s" showed a #39 pill). Decode first, then
+  // esc() re-escapes — safe, no XSS; existing posts fix on render.
+  var NAMED_ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'",
+    nbsp: " ", hellip: "\u2026", mdash: "\u2014", ndash: "\u2013",
+    lsquo: "\u2018", rsquo: "\u2019", ldquo: "\u201C", rdquo: "\u201D",
+    copy: "\u00A9", reg: "\u00AE", trade: "\u2122", deg: "\u00B0",
+    middot: "\u00B7", bull: "\u2022", laquo: "\u00AB", raquo: "\u00BB" };
+  function decodeEntities(input) {
+    return String(input == null ? "" : input).replace(
+      /&(#x[0-9a-fA-F]+|#[0-9]+|[A-Za-z][A-Za-z0-9]+);/g,
+      function (m, ent) {
+        if (ent.charAt(0) === "#") {
+          var cp = (ent.charAt(1) === "x" || ent.charAt(1) === "X")
+            ? parseInt(ent.slice(2), 16) : parseInt(ent.slice(1), 10);
+          if (!cp || cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF)) return m;
+          return String.fromCodePoint(cp);
+        }
+        var named = NAMED_ENTITIES[ent.toLowerCase()];
+        return named != null ? named : m;
+      });
+  }
+  // Post text/headline/comments: decode entities, escape, linkify.
+  function renderText(s) { return linkify(esc(decodeEntities(s))); }
   function timeAgo(ts) {
     var s = Math.max(1, Math.floor((Date.now() - ts) / 1000));
     if (s < 60) return s + "s ago";
@@ -447,7 +471,7 @@
       .replace(/\$(LGX|BTC|BNB|ASTER|GIGGLE|SIGN|USDT)\b/g, function (m, t) {
         return '<a class="cashtag" href="' + tickerHref(t) + '">$' + t + "</a>";
       })
-      .replace(/#([A-Za-z0-9_]{1,30})/g, function (m, tag) {
+      .replace(/#(?=[A-Za-z0-9_]*[A-Za-z_])([A-Za-z0-9_]{1,30})/g, function (m, tag) {
         // Austin Dec 19 2026 evening: clicking a hashtag shows all
         // posts with that exact hashtag.
         return '<button type="button" class="hashtag-pill tag-link" data-tag="' +
@@ -462,7 +486,7 @@
       if (t && !seen[t] && out.length < 4) { seen[t] = true; out.push(t); }
     }
     add(p.ticker);
-    var text = ((p.headline || "") + " " + (p.body || ""));
+    var text = decodeEntities((p.headline || "") + " " + (p.body || ""));
     var m, re = /\$(LGX|BTC|BNB|ASTER|GIGGLE|SIGN|USDT)\b/g;
     while ((m = re.exec(text))) add(m[1]);
     var byTag = { lgx: "LGX", lilgcoin: "LGX", btc: "BTC", bitcoin: "BTC",
@@ -470,7 +494,7 @@
       sign: "SIGN", usdt: "USDT" };
     // Austin Dec 19 2026 9pm: hashtags in a post activate the
     // corresponding live market chip under it.
-    var hm, hre = /#([A-Za-z0-9_]{1,30})/g;
+    var hm, hre = /#(?=[A-Za-z0-9_]*[A-Za-z_])([A-Za-z0-9_]{1,30})/g;
     while ((hm = hre.exec(text))) add(byTag[hm[1].toLowerCase()]);
     (p.hashtags || []).forEach(function (tag) {
       add(byTag[String(tag).replace(/^#/, "").toLowerCase()]);
@@ -742,7 +766,7 @@
     var a = p.author || {};
     var isNews = a.id === "lilgcoin-news";
     var verified = authorBadge(a, 17);
-    var headline = p.headline ? '<h3>' + linkify(esc(p.headline)) + "</h3>" : "";
+    var headline = p.headline ? '<h3>' + renderText(p.headline) + "</h3>" : "";
     // No "Source" line (Austin, Dec 18 2026): hashtag topics instead.
     var image = p.imageUrl
       ? '<img class="post-image" src="' + esc(API + p.imageUrl) + '" alt="Post picture" loading="lazy">'
@@ -751,7 +775,7 @@
     // in the headline/body render as pills in the card (linkify), so
     // only render below-card pills for tags not already shown there.
     var inBodyTags = {};
-    ((p.headline || "") + " " + (p.body || "")).replace(/#([A-Za-z0-9_]{1,30})/g, function (m, tag) {
+    decodeEntities((p.headline || "") + " " + (p.body || "")).replace(/#(?=[A-Za-z0-9_]*[A-Za-z_])([A-Za-z0-9_]{1,30})/g, function (m, tag) {
       inBodyTags[tag.toLowerCase()] = true; return m;
     });
     var assetTags = { lgx:1, lilgcoin:1, btc:1, bitcoin:1, bnb:1, binance:1,
@@ -759,7 +783,7 @@
     var tags = (p.hashtags || []).filter(function (tag) {
       var clean = String(tag).replace(/^#/, "").toLowerCase();
       // Asset hashtags become live market chips below, not pills.
-      return !inBodyTags[clean] && !assetTags[clean];
+      return /[a-z_]/.test(clean) && !inBodyTags[clean] && !assetTags[clean];
     });
     var pills = tags.map(function (tag) {
       var clean = String(tag).replace(/^#/, "");
@@ -790,7 +814,7 @@
         '<div><button type="button" class="author-link profile-link" data-username="' + esc(a.username || "") + '"><span class="author">' + esc(a.displayName || "Unknown") + "</span></button>" + verified +
         ' <span class="handle">@' + esc(a.username || "") + "</span>" +
         ' <span class="dot">·</span> <time>' + timeAgo(p.createdAt) + "</time></div></div>" +
-      '<div class="post-card">' + headline + "<p>" + linkify(esc(p.body)) + "</p>" + image + "</div>" +
+      '<div class="post-card">' + headline + "<p>" + renderText(p.body) + "</p>" + image + "</div>" +
       (pills ? '<div class="hashtag-pills">' + pills + "</div>" : "") +
       marketChips + sourceLink +
       '<div class="post-actions">' +
@@ -912,7 +936,7 @@
           esc(c.author.username || "") + '"><strong>' + esc(c.author.displayName) + "</strong></button>" +
           authorBadge(c.author, 14) + " " +
           '<span class="handle">@' + esc(c.author.username) + "</span> · " + timeAgo(c.createdAt) +
-          "<p>" + linkify(esc(c.body)) + "</p></div>";
+          "<p>" + renderText(c.body) + "</p></div>";
       }).join("") || '<p class="muted">No comments yet.</p>';
       if (state.user) {
         html += '<form class="comment-form"><input type="text" maxlength="500" placeholder="Add a comment…" required>' +
@@ -1036,7 +1060,7 @@
           ? '<div class="profile-badge-label">' + verifiedBadge(16, tier) + " " + esc(BADGES[tier].label) + "</div>"
           : "") +
         '<div class="handle">@' + esc(p.username) + "</div>" +
-        (p.bio ? '<p class="profile-bio">' + esc(p.bio) + "</p>" : "") +
+        (p.bio ? '<p class="profile-bio">' + esc(decodeEntities(p.bio)) + "</p>" : "") +
         '<div id="bioEdit" class="bio-edit" hidden>' +
           '<textarea id="bioText" rows="3" maxlength="160" placeholder="Tell the community about yourself…">' +
           esc(p.bio || "") + "</textarea>" +
@@ -1154,8 +1178,8 @@
       box.innerHTML = j.replies.length
         ? j.replies.map(function (r) {
             return '<div class="reply-item"><span class="muted">Replying to ' +
-              esc(r.postHeadline || "a post") + " · " + timeAgo(r.createdAt) + "</span>" +
-              linkify(esc(r.body)) + "</div>";
+              esc(decodeEntities(r.postHeadline || "a post")) + " · " + timeAgo(r.createdAt) + "</span>" +
+              renderText(r.body) + "</div>";
           }).join("")
         : '<p class="feed-status">No replies yet.</p>';
     }).catch(function () {
