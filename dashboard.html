@@ -81,6 +81,22 @@
   .satoshi-count{color:#F0B90B;}
   .range-track{height:8px;background:#2B3139;border-radius:99px;position:relative;margin:10px 0 4px;}
   .range-dot{position:absolute;top:-4px;width:4px;height:16px;background:#F0B90B;border-radius:2px;}
+  /* World Flow */
+  .wf-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;}
+  .wf-feeds{color:#848E9C;font-size:13px;text-transform:none;letter-spacing:0;}
+  .wf-feeds b{color:#0ECB81;}
+  .wf-wrap{display:grid;grid-template-columns:1fr 252px;gap:18px;align-items:start;}
+  @media(max-width:900px){.wf-wrap{grid-template-columns:1fr;}}
+  .wf-mapbox{background:#0B0E11;border:1px solid #1E2329;border-radius:12px;padding:8px;}
+  #wfCanvas{display:block;width:100%;height:auto;}
+  .wf-caption{color:#848E9C;font-size:12.5px;margin-top:8px;}
+  .wf-rail .k{color:#848E9C;font-size:12px;text-transform:uppercase;letter-spacing:1px;}
+  .wf-total{color:#F0B90B;font-size:40px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;}
+  .wf-cur{margin-top:14px;}
+  .wf-cur-row{display:grid;grid-template-columns:46px 1fr 58px 40px;gap:8px;align-items:center;margin:6px 0;font-size:13.5px;color:#C8CDD4;font-variant-numeric:tabular-nums;}
+  .wf-cur-row .bar{height:9px;}
+  .wf-cur-row .n{text-align:right;color:#fff;font-weight:700;}
+  .wf-cur-row .p{text-align:right;color:#848E9C;}
 </style>
 </head>
 <body>
@@ -108,7 +124,7 @@
 <main class="wrap">
   <div class="dash-head">
     <h1>Market Dashboard</h1>
-    <p><strong>LGX</strong>, Bitcoin and BNB live — fear gauges, old Bitcoin waking up, <strong>Satoshi Watch</strong>, trade flow and liquidations. Real data only; a panel that can't load says so.</p>
+    <p><strong>LGX</strong>, Bitcoin and BNB live — fear gauges, <strong>World Flow</strong> live trades, old Bitcoin waking up, <strong>Satoshi Watch</strong>, trade flow and liquidations. Real data only; a panel that can't load says so.</p>
   </div>
 
   <div id="satoshiAlert" class="alert-banner" role="alert"></div>
@@ -124,6 +140,27 @@
         <div class="hp"><div class="sym">BNB / USDT</div><div class="price" id="bnbPrice">—</div><div id="bnbChange" class="muted">loading…</div></div>
       </div>
       <p class="credit">LGX: GeckoTerminal (PancakeSwap LGX/BTCB pool, thin liquidity — small trades move it). BTC/BNB: Binance public market data.</p>
+    </section>
+
+    <section class="panel span12">
+      <div class="wf-head">
+        <h2>World Flow · Live Bitcoin Trades</h2>
+        <span class="wf-feeds" id="wfFeeds">connecting feeds…</span>
+      </div>
+      <div class="wf-wrap">
+        <div>
+          <div class="wf-mapbox"><canvas id="wfCanvas" width="880" height="458" role="img" aria-label="World map of live Bitcoin trades by exchange"></canvas></div>
+          <p class="wf-caption">Bubble = BTC traded past minute on that exchange. <span class="up">Green rim: buy.</span> <span class="down">Red rim: sell.</span> Exchange locations are illustrative. Real public trade streams only — a feed counts as live only while trades are actually arriving.</p>
+        </div>
+        <div class="wf-rail">
+          <div class="k">All Exchanges · Past Minute</div>
+          <div class="wf-total" id="wfTotal">— BTC</div>
+          <div class="wf-cur">
+            <div class="k">BTC by Currency · 1 Min</div>
+            <div id="wfCurrencies"><p class="unavail">Listening for trades…</p></div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="panel span4 gauge-box">
@@ -216,13 +253,42 @@ function gaugeSvg(value,color){
 
 /* ---- Prices + ticker strip + stats ---- */
 let btc24=null, tradedPastMinute=0;
+/* Ticker strip: LGX first (LGX is always the star), then CoinGecko coins.
+   lastTicks keeps the last good tick per coin, so one source failing on a
+   refresh leaves the other's ticks updating instead of blanking the strip;
+   a source that failed on first load joins (one rebuild) when it recovers.
+   Steady-state refreshes update ticks in place — marquee never restarts. */
+const TICK_ORDER=["lgx","bitcoin","binancecoin","aster-2","giggle-fund","sign-global"];
+const lastTicks={};
+function renderTicker(fresh){
+  Object.assign(lastTicks,fresh);
+  const items=TICK_ORDER.filter(k=>lastTicks[k]).map(k=>[k,lastTicks[k]]);
+  const track=$("tickerTrack");
+  if(!items.length){
+    if(!track.querySelector("[data-tick]"))track.innerHTML='<span class="tick muted">Tickers unavailable</span>';
+    return;
+  }
+  const existing=[...new Set([...track.querySelectorAll("[data-tick]")].map(el=>el.getAttribute("data-tick")))];
+  if(existing.length===items.length&&existing.every((k,i)=>k===items[i][0])){
+    for(const [k,html] of items)track.querySelectorAll('[data-tick="'+k+'"]').forEach(el=>{el.innerHTML=html;});
+    return;
+  }
+  const once=items.map(([k,html])=>'<span class="tick" data-tick="'+k+'">'+html+'</span>').join("");
+  track.innerHTML=once+once.replace(/data-tick=/g,'aria-hidden="true" data-tick=');
+  const half=track.scrollWidth/2;
+  if(half>0)track.style.animationDuration=Math.max(12,half/55)+"s";
+}
 async function loadPrices(){
+  const freshTicks={};
   try{
     const pool=await getJson("https://api.geckoterminal.com/api/v2/networks/bsc/pools/0x81708da24aae60f99bcb1c5a37a9c92a07b643e4");
     const a=pool.data.attributes;
-    $("lgxPrice").textContent="$"+Number(a.base_token_price_usd).toFixed(8);
-    $("lgxChange").innerHTML=chgHtml(a.price_change_percentage&&a.price_change_percentage.h24)
+    const lgxUsd=Number(a.base_token_price_usd);
+    const lgxChg=a.price_change_percentage&&a.price_change_percentage.h24;
+    $("lgxPrice").textContent="$"+lgxUsd.toFixed(8);
+    $("lgxChange").innerHTML=chgHtml(lgxChg)
       +' <span class="muted">· pool '+fmtUsd(a.reserve_in_usd,0)+'</span>';
+    if(isFinite(lgxUsd)&&lgxUsd>0)freshTicks.lgx='<b>LGX</b> $'+lgxUsd.toFixed(8)+' '+chgHtml(lgxChg);
   }catch(e){ $("lgxPrice").textContent="—"; $("lgxChange").textContent="price unavailable"; }
   for(const [sym,priceEl,chgEl] of [["BTCUSDT","btcPrice","btcChange"],["BNBUSDT","bnbPrice","bnbChange"]]){
     try{
@@ -235,18 +301,12 @@ async function loadPrices(){
   try{
     const cg=await getJson("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,binancecoin,aster-2,giggle-fund,sign-global&vs_currencies=usd&include_24hr_change=true");
     const names={bitcoin:"BTC",binancecoin:"BNB","aster-2":"ASTER","giggle-fund":"GIGGLE","sign-global":"SIGN"};
-    const keys=Object.keys(names).filter(k=>cg[k]);
-    const tickHtml=k=>'<b>'+names[k]+'</b> '+fmtUsd(cg[k].usd,cg[k].usd<1?4:2)+' '+chgHtml(cg[k].usd_24h_change);
-    const track=$("tickerTrack");
-    if(keys.length&&track.querySelector("[data-tick]")){
-      for(const k of keys)track.querySelectorAll('[data-tick="'+k+'"]').forEach(el=>{el.innerHTML=tickHtml(k);});
-    }else if(keys.length){
-      const once=keys.map(k=>'<span class="tick" data-tick="'+k+'">'+tickHtml(k)+'</span>').join("");
-      track.innerHTML=once+once.replace(/data-tick=/g,'aria-hidden="true" data-tick=');
-      const half=track.scrollWidth/2;
-      if(half>0)track.style.animationDuration=Math.max(12,half/55)+"s";
-    }else{ track.innerHTML='<span class="tick muted">Tickers unavailable</span>'; }
-  }catch(e){ if(!$("tickerTrack").querySelector("[data-tick]"))$("tickerTrack").innerHTML='<span class="tick muted">Tickers unavailable</span>'; }
+    for(const k of Object.keys(names)){
+      if(cg[k]&&isFinite(Number(cg[k].usd)))
+        freshTicks[k]='<b>'+names[k]+'</b> '+fmtUsd(cg[k].usd,cg[k].usd<1?4:2)+' '+chgHtml(cg[k].usd_24h_change);
+    }
+  }catch(e){/* CoinGecko down: renderTicker still shows LGX / last good ticks */}
+  renderTicker(freshTicks);
   loadStats();
 }
 async function loadStats(){
@@ -324,9 +384,14 @@ async function loadSatoshi(){
         +'. <a href="'+esc(ev.txUrl)+'" target="_blank" rel="noopener">View transaction →</a></p>';
       banner.classList.add("show");
     }
+    /* verified (genesis + block 9) overlaps the Patoshi set at block 9, and
+       the worker's watched set deduplicates it — say so instead of implying
+       verified + Patoshi sums to the watched total. */
+    const overlap=Number(d.verifiedCount)+Number(d.patoshiCount)-Number(d.watchedCount);
     $("satoshiBox").innerHTML='<div class="big-num satoshi-count">'+Number(d.watchedCount).toLocaleString()+'</div>'
-      +'<p class="muted">known/attributed Satoshi wallets watched ('+esc(d.verifiedCount)+' verified + '
-      +Number(d.patoshiCount).toLocaleString()+' Patoshi-pattern)</p>'
+      +'<p class="muted">known/attributed Satoshi wallets watched ('+esc(d.verifiedCount)+' verified; '
+      +Number(d.patoshiCount).toLocaleString()+' Patoshi-pattern'
+      +(overlap===1?' — block 9 is in both, counted once':overlap>1?' — '+overlap+' in both, counted once':'')+')</p>'
       +'<div class="rows" style="margin-top:10px">'
       +'<div class="r"><span>Status</span><span>'+(events.length?'<b class="down">MOVEMENT DETECTED</b>':'<b class="up">No movement detected</b>')+'</span></div>'
       +'<div class="r"><span>Last block checked</span><span>'+esc(d.lastCheckedBlock==null?"arming…":d.lastCheckedBlock)+'</span></div>'
@@ -471,6 +536,253 @@ async function loadNews(){
       ||'<p class="unavail">No headlines yet.</p>';
   }catch(e){ $("newsBox").innerHTML='<p class="unavail">News unavailable right now.</p>'; }
 }
+
+
+/* ---- World Flow · live BTC trades across exchanges ----
+   Real public WebSocket trade streams only (each endpoint verified
+   delivering Dec 20, 2026). Rolling 60s BTC volume per exchange and per
+   quote currency; a feed counts "live" only while trades actually arrive.
+   Locations illustrative (HQ-ish). Original canvas dotted map. */
+const WF_FEEDS=[
+ {name:"Binance",lon:103.8,lat:1.4,url:"wss://data-stream.binance.vision/ws/btcusdt@aggTrade",
+  parse:d=>(d&&d.e==="aggTrade")?[{qty:+d.q,cur:"USDT",buy:!d.m}]:[]},
+ {name:"Coinbase",lon:-122.4,lat:37.8,url:"wss://ws-feed.exchange.coinbase.com",
+  sub:JSON.stringify({type:"subscribe",product_ids:["BTC-USD","BTC-USDT","BTC-EUR"],channels:["matches"]}),
+  parse:d=>(d&&d.type==="match")?[{qty:+d.size,cur:String(d.product_id||"").split("-")[1]||"USD",buy:d.side==="sell"}]:[]},
+ {name:"Kraken",lon:-117.2,lat:32.7,url:"wss://ws.kraken.com/v2",
+  sub:JSON.stringify({method:"subscribe",params:{channel:"trade",symbol:["BTC/USD","BTC/USDT","BTC/EUR"]}}),
+  parse:d=>(d&&d.channel==="trade"&&Array.isArray(d.data))?d.data.map(x=>({qty:+x.qty,cur:String(x.symbol||"").split("/")[1]||"USD",buy:x.side==="buy"})):[]},
+ {name:"OKX",lon:55.5,lat:-4.7,url:"wss://ws.okx.com/ws/v5/public",ping:"ping",
+  sub:JSON.stringify({op:"subscribe",args:[{channel:"trades",instId:"BTC-USDT"},{channel:"trades",instId:"BTC-USDC"}]}),
+  parse:d=>(d&&d.arg&&d.arg.channel==="trades"&&Array.isArray(d.data))?d.data.map(x=>({qty:+x.sz,cur:String(x.instId||"").split("-")[1]||"USDT",buy:x.side==="buy"})):[]},
+ {name:"Bybit",lon:55.3,lat:25.2,url:"wss://stream.bybit.com/v5/public/spot",
+  sub:JSON.stringify({op:"subscribe",args:["publicTrade.BTCUSDT","publicTrade.BTCUSDC"]}),
+  ping:JSON.stringify({op:"ping"}),
+  parse:d=>(d&&String(d.topic||"").indexOf("publicTrade.")===0&&Array.isArray(d.data))?d.data.map(x=>({qty:+x.v,cur:String(x.s||"").replace(/^BTC/,"")||"USDT",buy:x.S==="Buy"})):[]},
+ {name:"Bitstamp",lon:6.1,lat:49.6,url:"wss://ws.bitstamp.net",
+  subs:["btcusd","btceur","btcusdt","btcgbp"].map(c=>JSON.stringify({event:"bts:subscribe",data:{channel:"live_trades_"+c}})),
+  parse:d=>{ if(!d||d.event!=="trade"||!d.data)return [];
+    const cur=String(d.channel||"").replace("live_trades_btc","").toUpperCase()||"USD";
+    return [{qty:+d.data.amount,cur,buy:d.data.type===0}]; }},
+ {name:"Gemini",lon:-74,lat:40.7,url:"wss://api.gemini.com/v1/marketdata/BTCUSD?trades=true&bids=false&offers=false&heartbeat=true",
+  parse:d=>(d&&Array.isArray(d.events))?d.events.filter(e=>e.type==="trade").map(e=>({qty:+e.amount,cur:"USD",buy:e.makerSide==="ask"})):[]},
+ {name:"Hyperliquid",lon:101,lat:-1,url:"wss://api.hyperliquid.xyz/ws",
+  sub:JSON.stringify({method:"subscribe",subscription:{type:"trades",coin:"BTC"}}),
+  parse:d=>(d&&d.channel==="trades"&&Array.isArray(d.data))?d.data.map(x=>({qty:+x.sz,cur:"USDC",buy:x.side==="B"})):[]},
+ {name:"Deribit",lon:-79.5,lat:9,url:"wss://www.deribit.com/ws/api/v2",
+  sub:JSON.stringify({jsonrpc:"2.0",id:1,method:"public/subscribe",params:{channels:["trades.BTC-PERPETUAL.100ms"]}}),
+  parse:d=>{ const rows=d&&d.params&&d.params.data; if(!Array.isArray(rows))return [];
+    return rows.map(x=>({qty:(+x.amount)/(+x.price),cur:"USD",buy:x.direction==="buy"})); }},
+ {name:"Gate",lon:-81.3,lat:19.3,url:"wss://api.gateio.ws/ws/v4/",
+  sub:JSON.stringify({time:Math.floor(Date.now()/1000),channel:"spot.trades",event:"subscribe",payload:["BTC_USDT"]}),
+  parse:d=>{ const r=d&&d.result; if(!r||d.event!=="update")return [];
+    return [{qty:+r.amount,cur:String(r.currency_pair||"").split("_")[1]||"USDT",buy:r.side==="buy"}]; }},
+ {name:"Bitget",lon:57.5,lat:-7,url:"wss://ws.bitget.com/v2/ws/public",
+  sub:JSON.stringify({op:"subscribe",args:[{instType:"SPOT",channel:"trade",instId:"BTCUSDT"}]}),
+  parse:d=>(d&&d.action==="update"&&Array.isArray(d.data))?d.data.map(x=>({qty:+x.size,cur:"USDT",buy:x.side==="buy"})):[]},
+ {name:"Bitfinex",lon:-64.6,lat:18.4,url:"wss://api-pub.bitfinex.com/ws/2",
+  subs:["tBTCUSD","tBTCUST"].map(s=>JSON.stringify({event:"subscribe",channel:"trades",symbol:s})),
+  parse:d=>{ /* [chanId,"te",[id,ts,amount,price]] amount signed: + buy / - sell;
+                chanId->pair learned from subscribed acks in wfHandle */
+    if(!Array.isArray(d)||d[1]!=="te"||!Array.isArray(d[2]))return [];
+    const cur=wfBitfinexPairs[d[0]]||"USD", amt=+d[2][2];
+    return [{qty:Math.abs(amt),cur,buy:amt>0}]; }},
+ {name:"Upbit",lon:127,lat:37.6,url:"wss://api.upbit.com/websocket/v1",binary:true,
+  sub:JSON.stringify([{ticket:"lilgcoin-worldflow"},{type:"trade",codes:["KRW-BTC"]}]),
+  parse:d=>(d&&d.type==="trade")?[{qty:+d.trade_volume,cur:"KRW",buy:d.ask_bid==="BID"}]:[]},
+ {name:"Bithumb",lon:129.1,lat:35.2,url:"wss://ws-api.bithumb.com/websocket/v1",binary:true,
+  sub:JSON.stringify([{ticket:"lilgcoin-worldflow"},{type:"trade",codes:["KRW-BTC"]}]),
+  parse:d=>(d&&d.type==="trade"&&d.stream_type!=="SNAPSHOT")?[{qty:+d.trade_volume,cur:"KRW",buy:d.ask_bid==="BID"}]:[]},
+ {name:"bitFlyer",lon:139.7,lat:35.7,url:"wss://ws.lightstream.bitflyer.com/json-rpc",
+  sub:JSON.stringify({method:"subscribe",params:{channel:"lightning_executions_BTC_JPY"}}),
+  parse:d=>{ const rows=d&&d.params&&d.params.message; if(!Array.isArray(rows))return [];
+    return rows.map(x=>({qty:+x.size,cur:"JPY",buy:x.side==="BUY"})); }},
+ {name:"HTX",lon:104.5,lat:4.5,url:"wss://api.huobi.pro/ws",gzip:true,
+  sub:JSON.stringify({sub:"market.btcusdt.trade.detail",id:"lilgcoin-worldflow"}),
+  parse:d=>{ const rows=d&&d.tick&&d.tick.data; if(!Array.isArray(rows))return [];
+    return rows.map(x=>({qty:+x.amount,cur:"USDT",buy:x.direction==="buy"})); }},
+];
+const wfBitfinexPairs={};
+/* dotted landmass: rough continent polygons [lon,lat], original art */
+const WF_LAND=[
+ [[-168,66],[-145,70],[-128,70],[-112,68],[-96,69],[-86,66],[-81,62],[-78,57],[-66,50],[-60,46],[-68,44],[-71,41],[-74,39],[-76,35],[-80,32],[-81,26],[-84,30],[-89,30],[-94,29],[-97,26],[-99,24],[-105,20],[-110,24],[-114,30],[-120,34],[-124,40],[-124,47],[-130,54],[-140,60],[-155,60],[-165,62]],
+ [[-97,22],[-94,18],[-90,15],[-84,10],[-79,9],[-83,14],[-87,21],[-91,19],[-97,16]],
+ [[-58,64],[-53,70],[-46,76],[-32,82],[-22,77],[-28,69],[-40,61],[-52,60]],
+ [[-79,9],[-72,12],[-64,10],[-52,5],[-44,-3],[-35,-8],[-39,-15],[-40,-22],[-48,-26],[-52,-33],[-58,-39],[-65,-45],[-68,-51],[-68,-55],[-71,-54],[-73,-44],[-73,-37],[-70,-30],[-70,-20],[-75,-15],[-79,-8],[-80,-4],[-77,3]],
+ [[-9,37],[-9,43],[-2,44],[-1,46],[-5,48],[0,50],[3,53],[8,55],[8,57],[12,56],[18,56],[21,59],[23,64],[25,66],[18,69],[12,65],[5,61],[5,58],[0,52],[-3,49],[-8,44],[-9,38]],
+ [[-6,36],[3,37],[10,37],[11,34],[20,32],[30,31],[33,27],[35,24],[38,20],[40,15],[43,12],[51,12],[48,4],[41,-4],[40,-12],[37,-20],[34,-26],[28,-33],[20,-35],[17,-31],[15,-27],[12,-18],[13,-10],[9,-1],[8,4],[2,6],[-7,4],[-13,8],[-17,15],[-16,22],[-13,28],[-9,32]],
+ [[28,41],[36,42],[44,42],[50,44],[48,47],[40,47],[33,46],[28,45],[23,40],[19,42],[14,44],[12,44],[16,40],[19,42],[23,36],[27,37],[30,36],[36,36],[42,38]],
+ [[36,36],[44,38],[48,40],[54,38],[54,34],[52,28],[56,27],[59,23],[55,17],[52,15],[45,12],[43,12],[40,20],[37,26],[35,29]],
+ [[44,42],[52,45],[60,47],[70,50],[80,49],[90,50],[100,51],[110,52],[120,53],[130,48],[136,46],[140,42],[141,45],[142,50],[150,55],[156,52],[160,58],[170,61],[178,66],[170,70],[155,71],[140,72],[125,73],[110,74],[95,76],[80,73],[66,69],[52,68],[40,67],[32,70],[28,66],[30,60],[28,52],[30,46]],
+ [[66,25],[72,21],[73,17],[76,10],[77,8],[80,13],[84,18],[88,22],[91,22],[86,20],[80,24],[72,26]],
+ [[92,17],[95,16],[97,12],[99,7],[100,6],[103,2],[104,8],[107,12],[109,15],[106,20],[101,22],[96,21]],
+ [[100,27],[108,22],[113,22],[118,25],[121,28],[122,31],[120,34],[122,38],[126,40],[129,41],[130,43],[126,45],[118,46],[110,42],[104,34],[100,30]],
+ [[113,-22],[114,-29],[115,-34],[119,-35],[125,-33],[130,-32],[135,-35],[138,-36],[140,-38],[145,-38],[149,-37],[153,-31],[153,-25],[149,-20],[146,-19],[143,-12],[142,-11],[142,-16],[137,-16],[136,-12],[132,-11],[127,-14],[122,-17],[118,-20]],
+ [[129,32],[131,33],[133,34],[136,35],[138,36],[140,37],[141,40],[142,43],[140,42],[139,38],[137,35],[134,34],[131,32]],
+ [[-5,50],[-3,53],[-5,56],[-4,58],[-2,57],[0,54],[1,51]],
+ [[95,5],[100,1],[104,-2],[106,-6],[110,-7],[114,-8],[119,-9],[124,-10],[131,-3],[136,-2],[141,-3],[146,-6],[150,-9],[147,-9],[142,-8],[136,-6],[130,-3],[124,-8],[117,-8],[108,-7],[102,-4],[97,2]],
+ [[44,-16],[47,-14],[50,-17],[48,-23],[45,-25],[44,-20]],
+ [[167,-46],[170,-43],[173,-41],[175,-38],[178,-37],[176,-40],[174,-42],[169,-46]],
+];
+const wfState=WF_FEEDS.map(f=>({feed:f,events:[],pending:{},lastBuy:null,lastTradeAt:0,lastMsgAt:0,ws:null,backoff:3000,pulses:[]}));
+function wfInLand(lon,lat){
+  for(const poly of WF_LAND){ let inside=false;
+    for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+      const xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];
+      if(((yi>lat)!==(yj>lat))&&(lon<(xj-xi)*(lat-yi)/(yj-yi)+xi))inside=!inside;
+    }
+    if(inside)return true;
+  }
+  return false;
+}
+function wfPush(st,rows){
+  for(const r of rows){
+    if(!(r.qty>0)||!isFinite(r.qty))continue;
+    const k=r.cur+"|"+(r.buy?"b":"s");
+    st.pending[k]=(st.pending[k]||0)+r.qty;
+    st.lastBuy=r.buy; st.lastTradeAt=Date.now();
+  }
+}
+function wfFlush(){
+  const now=Date.now();
+  for(const st of wfState){
+    for(const k of Object.keys(st.pending)){
+      const [cur,side]=k.split("|");
+      st.events.push({t:now,qty:st.pending[k],cur,buy:side==="b"});
+    }
+    if(Object.keys(st.pending).length){
+      st.pending={};
+      if(st.pulses.length<3)st.pulses.push(now);
+    }
+    while(st.events.length&&now-st.events[0].t>62000)st.events.shift();
+  }
+}
+function wfHandle(st,raw){
+  st.lastMsgAt=Date.now();
+  let d=raw;
+  if(typeof raw==="string"){ try{d=JSON.parse(raw);}catch(e){return;} }
+  if(st.feed.name==="Bitfinex"&&d&&d.event==="subscribed"&&d.chanId)
+    wfBitfinexPairs[d.chanId]=d.pair==="BTCUST"?"USDT":"USD";
+  if(st.feed.gzip&&d&&d.ping){ try{st.ws&&st.ws.send(JSON.stringify({pong:d.ping}));}catch(e){} return; }
+  try{ wfPush(st,st.feed.parse(d)||[]); }catch(e){}
+}
+function wfConnect(st){
+  if(document.hidden)return;
+  let ws;
+  try{ ws=new WebSocket(st.feed.url); }catch(e){ wfRetry(st); return; }
+  st.ws=ws; ws.binaryType="arraybuffer";
+  ws.onopen=()=>{ st.backoff=3000;
+    const subs=st.feed.subs||(st.feed.sub?[st.feed.sub]:[]);
+    for(const s of subs){ try{ws.send(s);}catch(e){} }
+    if(st.feed.ping)st.pingTimer=setInterval(()=>{try{ws.send(st.feed.ping);}catch(e){}},20000);
+  };
+  ws.onmessage=ev=>{
+    if(ev.data instanceof ArrayBuffer){
+      if(st.feed.gzip&&window.DecompressionStream){
+        new Response(new Blob([ev.data]).stream().pipeThrough(new DecompressionStream("gzip")))
+          .text().then(t=>wfHandle(st,t)).catch(()=>{});
+      }else{
+        try{ wfHandle(st,new TextDecoder().decode(ev.data)); }catch(e){}
+      }
+    }else wfHandle(st,ev.data);
+  };
+  ws.onclose=()=>{ if(st.pingTimer)clearInterval(st.pingTimer); st.ws=null; wfRetry(st); };
+  ws.onerror=()=>{ try{ws.close();}catch(e){} };
+}
+function wfRetry(st){
+  if(document.hidden)return;
+  const wait=st.backoff; st.backoff=Math.min(30000,st.backoff*1.7);
+  setTimeout(()=>{ if(!st.ws)wfConnect(st); },wait);
+}
+function wfAggregate(){
+  const now=Date.now(), perFeed=[], perCur={}; let total=0;
+  for(const st of wfState){
+    let vol=0;
+    for(const e of st.events){ if(now-e.t<=60000){ vol+=e.qty; perCur[e.cur]=(perCur[e.cur]||0)+e.qty; } }
+    total+=vol;
+    perFeed.push({st,vol,live:now-st.lastTradeAt<90000});
+  }
+  return {perFeed,perCur,total,liveCount:perFeed.filter(x=>x.live).length};
+}
+function wfRenderRail(agg){
+  $("wfTotal").textContent=agg.total>0?agg.total.toFixed(1)+" BTC":"— BTC";
+  $("wfFeeds").innerHTML="<b>"+agg.liveCount+" of "+WF_FEEDS.length+" feeds live</b> · locations are illustrative";
+  const curs=Object.entries(agg.perCur).filter(([,v])=>v>0.0005).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const max=curs.length?curs[0][1]:1;
+  $("wfCurrencies").innerHTML=curs.length?curs.map(([cur,v])=>
+    '<div class="wf-cur-row"><span><b style="color:#fff">'+esc(cur)+'</b></span>'
+    +'<span class="bar"><i style="width:'+Math.max(2,v/max*100)+'%"></i></span>'
+    +'<span class="n">'+v.toFixed(v<1?3:v<10?2:1)+'</span>'
+    +'<span class="p">'+(agg.total?v/agg.total*100:0).toFixed(0)+'%</span></div>').join("")
+    :'<p class="unavail">Listening for trades…</p>';
+}
+const wfCanvas=$("wfCanvas"), wfCtx=wfCanvas.getContext("2d");
+let wfVisible=false;
+function wfDraw(agg){
+  const W=wfCanvas.width,H=wfCanvas.height,ctx=wfCtx,now=Date.now();
+  const px=lon=>(lon+180)/360*W, py=lat=>(78-lat)/136*H;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle="#232A33";
+  for(let lon=-178;lon<=178;lon+=2.6)for(let lat=76;lat>=-56;lat-=2.6){
+    if(wfInLand(lon,lat)){ ctx.beginPath(); ctx.arc(px(lon),py(lat),1.5,0,7); ctx.fill(); }
+  }
+  ctx.fillStyle="#5B6672"; ctx.font="600 11px -apple-system,Segoe UI,Roboto,sans-serif";
+  ctx.fillText("NEW YORK",px(-96),py(72)); ctx.fillText("LONDON",px(-6),py(72)); ctx.fillText("ASIA",px(104),py(72));
+  const sorted=[...agg.perFeed].sort((a,b)=>b.vol-a.vol);
+  const labelBoxes=[];
+  for(const {st,vol,live} of sorted){
+    const x=px(st.feed.lon),y=py(st.feed.lat);
+    const r=Math.min(34,3+Math.sqrt(Math.max(vol,0))*4.2);
+    st.pulses=st.pulses.filter(t=>now-t<1400);
+    for(const t of st.pulses){
+      const p=(now-t)/1400;
+      ctx.beginPath(); ctx.arc(x,y,r+p*16,0,7);
+      ctx.strokeStyle="rgba(240,185,11,"+(0.35*(1-p)).toFixed(3)+")"; ctx.lineWidth=1.5; ctx.stroke();
+    }
+    const grad=ctx.createRadialGradient(x,y,0,x,y,r);
+    grad.addColorStop(0,live?"rgba(255,190,60,.95)":"rgba(120,130,140,.5)");
+    grad.addColorStop(1,live?"rgba(240,120,20,.25)":"rgba(120,130,140,.08)");
+    ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fillStyle=grad; ctx.fill();
+    ctx.lineWidth=2;
+    ctx.strokeStyle=!live?"rgba(132,142,156,.6)":st.lastBuy?"#0ECB81":"#F6465D";
+    ctx.stroke();
+  }
+  ctx.font="600 11.5px -apple-system,Segoe UI,Roboto,sans-serif";
+  for(const {st,vol,live} of sorted.slice(0,12)){
+    if(!live&&vol<=0)continue;
+    const x=px(st.feed.lon),y=py(st.feed.lat);
+    const label=st.feed.name+" "+(vol>=10?vol.toFixed(1):vol.toFixed(2));
+    const w=ctx.measureText(label).width;
+    let lx=x+10; if(lx+w>W-4)lx=x-w-10;
+    const ly=Math.max(14,y-8);
+    if(labelBoxes.some(b=>Math.abs(b[0]-lx)<w+8&&Math.abs(b[1]-ly)<15))continue;
+    labelBoxes.push([lx,ly]);
+    ctx.lineWidth=3; ctx.strokeStyle="rgba(11,14,17,.85)"; ctx.strokeText(label,lx,ly);
+    ctx.fillStyle="#EAECEF"; ctx.fillText(label,lx,ly);
+  }
+}
+let wfLastDraw=0;
+function wfLoop(ts){
+  if(wfVisible&&!document.hidden&&ts-wfLastDraw>120){
+    wfLastDraw=ts; wfDraw(wfAggregate());
+  }
+  requestAnimationFrame(wfLoop);
+}
+if("IntersectionObserver" in window){
+  new IntersectionObserver(es=>{wfVisible=es[0].isIntersecting;},{threshold:0.05}).observe(wfCanvas);
+}else wfVisible=true;
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){
+    for(const st of wfState){ if(st.pingTimer)clearInterval(st.pingTimer);
+      if(st.ws){ const ws=st.ws; st.ws=null; ws.onclose=null; try{ws.close();}catch(e){} } }
+  }else{
+    for(const st of wfState)if(!st.ws)wfConnect(st);
+  }
+});
+for(const st of wfState)wfConnect(st);
+setInterval(()=>{ wfFlush(); wfRenderRail(wfAggregate()); },1000);
+wfRenderRail(wfAggregate());
+requestAnimationFrame(wfLoop);
 
 $("tickerStrip").addEventListener("touchstart",()=>$("tickerStrip").classList.add("paused"),{passive:true});
 $("tickerStrip").addEventListener("touchend",()=>setTimeout(()=>$("tickerStrip").classList.remove("paused"),2500),{passive:true});
