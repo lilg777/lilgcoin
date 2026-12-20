@@ -239,6 +239,11 @@ const fmtUsd=(n,d)=>"$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:
 const chgHtml=p=>{p=Number(p);if(!isFinite(p))return '<span class="muted">24h —</span>';
   return '<span class="'+(p>=0?"up":"down")+'">'+(p>=0?"+":"")+p.toFixed(2)+'% 24h</span>';};
 async function getJson(url){const r=await fetch(url);if(!r.ok)throw new Error(r.status);return r.json();}
+/* Gauge band colors (Austin Dec 20, 2026): 0-24 red, 25-49 orange,
+   50-74 yellow/gold, 75-100 green — same bands on both gauges and on
+   each Quantum Fear component bar, colored by its own value. */
+const bandColor=v=>{v=Number(v);if(!isFinite(v))return "#F0B90B";
+  return v<25?"#F6465D":v<50?"#F97316":v<75?"#F0B90B":"#0ECB81";};
 function gaugeSvg(value,color){
   const v=Math.max(0,Math.min(100,Number(value)||0)), ang=Math.PI*(1-v/100);
   const x=100+78*Math.cos(ang), y=96-78*Math.sin(ang);
@@ -246,7 +251,7 @@ function gaugeSvg(value,color){
     const [x1,y1]=p(a),[x2,y2]=p(b);
     return '<path d="M'+x1.toFixed(1)+' '+y1.toFixed(1)+' A78 78 0 0 1 '+x2.toFixed(1)+' '+y2.toFixed(1)+'" stroke="'+c+'" stroke-width="15" fill="none" stroke-linecap="round"/>';};
   return '<svg viewBox="0 0 200 108" width="220" role="img" aria-label="Gauge '+v+' of 100">'
-    +arc(2,24,"#F6465D")+arc(27,49,"#F0B90B")+arc(52,74,"#8BC34A")+arc(77,98,"#0ECB81")
+    +arc(2,24,bandColor(12))+arc(27,49,bandColor(37))+arc(52,74,bandColor(62))+arc(77,98,bandColor(87))
     +'<line x1="100" y1="96" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#fff" stroke-width="3"/>'
     +'<circle cx="100" cy="96" r="6" fill="#fff"/></svg>';
 }
@@ -338,22 +343,21 @@ async function loadFearGreed(){
     const d=await getJson("https://api.alternative.me/fng/?limit=1");
     const v=d.data[0];
     $("fgGauge").innerHTML=gaugeSvg(v.value)
-      +'<div class="gauge-val">'+esc(v.value)+'</div><div class="gauge-band" style="color:#F0B90B">'+esc(v.value_classification)+'</div>'
+      +'<div class="gauge-val">'+esc(v.value)+'</div><div class="gauge-band" style="color:'+bandColor(v.value)+'">'+esc(v.value_classification)+'</div>'
       +'<p class="muted">Bitcoin sentiment, updated daily</p>';
   }catch(e){ $("fgGauge").innerHTML='<p class="unavail">Fear &amp; Greed unavailable right now.</p>'; }
 }
-const QFI_BAND_COLOR={Calm:"#0ECB81",Watching:"#FCD535",Worried:"#F0B90B",Panic:"#F6465D"};
 async function loadQfi(){
   try{
     const d=await getJson("https://cryptoreaper.app/api/qfi?latest=1");
     const q=d.latest||d, parts=q.parts||{}, weights=q.weights||{};
     const rows=[["News","news"],["Market","market"],["Attention","attention"],["Early BTC","canary"],["Q stocks","stocks"]]
       .map(([label,k])=>'<div class="bar-row"><span>'+label+(weights[k]?' <span class="muted">'+weights[k]+'%</span>':'')+'</span>'
-        +'<span class="bar"><i style="width:'+Math.max(0,Math.min(100,Number(parts[k])||0))+'%"></i></span>'
+        +'<span class="bar"><i style="width:'+Math.max(0,Math.min(100,Number(parts[k])||0))+'%;background:'+bandColor(parts[k])+'"></i></span>'
         +'<span>'+(parts[k]==null?"—":Math.round(parts[k]))+'</span></div>').join("");
     $("qfiBox").innerHTML='<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:center">'
       +'<div class="gauge-box">'+gaugeSvg(q.value)+'<div class="gauge-val">'+Math.round(q.value)+'</div>'
-      +'<div class="gauge-band" style="color:'+(QFI_BAND_COLOR[q.band]||"#F0B90B")+'">'+esc(q.band)+'</div>'
+      +'<div class="gauge-band" style="color:'+bandColor(q.value)+'">'+esc(q.band)+'</div>'
       +'<p class="muted">vs yesterday '+(q.change>0?"+":"")+esc(q.change)+'</p></div>'
       +'<div style="flex:1;min-width:240px">'+rows+'</div></div>';
     const inp=q.inputs||{}, events=(d.canaryEvents||q.canaryEvents||[]).slice(0,6);
@@ -478,7 +482,8 @@ function renderLiq(){
     +'</div>'
     +(liqLastAt?'<p class="credit">Last liquidation '+new Date(liqLastAt).toLocaleTimeString("en-GB")+'</p>':"");
 }
-function pushLiq(x){ liqs.push(x); liqLastAt=Date.now();
+function pushLiq(x){ if(Date.now()-x.t>65*60*1000)return; // stale snapshot rows never count as "last liquidation"
+  liqs.push(x); liqLastAt=Math.max(liqLastAt,x.t);
   while(liqs.length&&Date.now()-liqs[0].t>65*60*1000)liqs.shift(); renderLiq(); }
 const LIQ_SOURCES=[
   {name:"OKX",url:"wss://ws.okx.com/ws/v5/public",watchMs:30000,
