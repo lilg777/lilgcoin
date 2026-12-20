@@ -3,19 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Feed - LiLGcoin</title>
-<meta name="description" content="LiLGcoin Feed — crypto posts from the community and LiLGcoin News: pricing, ecosystem and market headlines every hour.">
+<title>Crossroads - LiLGcoin</title>
+<meta name="description" content="LiLGcoin Crossroads — crypto posts from the community and LiLGcoin News: pricing, ecosystem and market headlines every hour.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LiLGcoin">
-<meta property="og:title" content="Feed - LiLGcoin">
+<meta property="og:title" content="Crossroads - LiLGcoin">
 <meta property="og:description" content="Crypto posts from the LiLGcoin community and LiLGcoin News headlines every hour.">
 <meta property="og:url" content="https://lilgcoin.org/feed.html">
 <meta property="og:image" content="https://lilgcoin.org/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Feed - LiLGcoin">
+<meta name="twitter:title" content="Crossroads - LiLGcoin">
 <meta name="twitter:description" content="Crypto posts from the LiLGcoin community and LiLGcoin News headlines every hour.">
 <meta name="twitter:image" content="https://lilgcoin.org/og-image.png">
 <style>
@@ -77,7 +77,7 @@
   .footer-col a:hover { color: #c89300; }
   footer p { color: #999; font-size: 14px; }
 
-  /* Feed page — charcoal-black / gold, Binance Square style (Austin, Dec 17 2026) */
+  /* Crossroads page (feed.html) — charcoal-black / gold, Binance Square style (Austin, Dec 17 2026) */
   body { background: #0B0E11; }
   header { background: #fff; }
   .feed-wrap { max-width: 680px; margin: 0 auto; padding: 28px 16px 64px; color: #EAECEF; }
@@ -100,9 +100,6 @@
   .composer-row select { width: auto; margin-bottom: 0; }
   .composer-row .msg { flex: 1; }
   .msg { color: #F6465D; font-size: 14px; min-height: 18px; }
-  .ticker-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
-  .ticker-filters .chip { background: #161A1E; color: #C8CDD4; border: 1px solid #2B3139; border-radius: 999px; padding: 6px 14px; cursor: pointer; font-weight: 600; font-size: 14px; }
-  .ticker-filters .chip.active { background: #F0B90B; color: #0B0E11; border-color: #F0B90B; }
   .feed-status { color: #848E9C; text-align: center; padding: 28px 0; }
   .post { border-bottom: 1px solid #1E2329; padding: 18px 2px; }
   .post-head { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
@@ -127,9 +124,6 @@
   .market-chip .chg.up { color: #0ECB81; }
   .market-chip .chg.down { color: #F6465D; }
   .market-chip .chg.na { color: #848E9C; font-weight: 600; }
-  .channel-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-  .channel-filters .chip { background: #161A1E; color: #C8CDD4; border: 1px solid #2B3139; border-radius: 999px; padding: 6px 14px; cursor: pointer; font-weight: 600; font-size: 14px; }
-  .channel-filters .chip.active { background: #F0B90B; color: #0B0E11; border-color: #F0B90B; }
   .auth-bar .who { display: flex; align-items: center; gap: 10px; }
   .auth-bar .avatar { width: 38px; height: 38px; }
   .pic-btn { background: none; border: 1px solid #2B3139; color: #C8CDD4; border-radius: 8px; padding: 8px 12px; cursor: pointer; font-weight: 600; font-size: 14px; }
@@ -170,8 +164,9 @@
   .feed-tabs button { background: none; border: none; color: #848E9C; font: inherit; font-size: 19px; font-weight: 700; padding: 10px 2px; cursor: pointer; position: relative; }
   .feed-tabs button.active { color: #fff; }
   .feed-tabs button.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: #F0B90B; border-radius: 2px; }
-  .badge-legend { color: #848E9C; font-size: 13px; margin: -6px 0 16px; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
-  .badge-legend .verified { vertical-align: -3px; }
+  .tag-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #161A1E; border: 1px solid #2B3139; border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; color: #C8CDD4; }
+  .tag-bar[hidden] { display: none; }
+  .tag-bar strong { color: #F0B90B; }
   .author-link { background: none; border: none; font: inherit; cursor: pointer; padding: 0; text-align: left; }
   .avatar-btn { background: none; border: none; cursor: pointer; padding: 0; flex: none; }
   .badge-btn { background: none; border: none; cursor: pointer; padding: 0; }
@@ -217,7 +212,7 @@
     <a href="games.html">Games</a>
     <a href="earn-lgx.html">Trivia</a>
     <a href="exchange.html">Exchange</a>
-    <a href="feed.html">Feed</a><a href="dashboard.html">Dashboard</a>
+    <a href="feed.html">Crossroads</a><a href="dashboard.html">Dashboard</a>
     <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="mobileMenu"><svg width="26" height="18" viewBox="0 0 26 18" fill="none" aria-hidden="true"><path d="M1 1h24M1 9h24M1 17h24" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg></button>
   </div>
 </header>
@@ -253,7 +248,7 @@
       <a href="games.html">Games</a>
       <a href="earn-lgx.html">Trivia</a>
       <a href="exchange.html">Exchange</a>
-      <a href="feed.html">Feed</a><a href="dashboard.html">Dashboard</a>
+      <a href="feed.html">Crossroads</a><a href="dashboard.html">Dashboard</a>
     </div>
   </details>
   <a class="direct" href="price.html">Price</a>
@@ -275,15 +270,14 @@
 
 <main class="feed-wrap">
   <div class="feed-head">
-    <h1>Feed</h1>
+    <h1>LiLGcoin Crossroads</h1>
     <p>Crypto posts from the LiLGcoin community — and <strong>LiLGcoin News</strong>, posting pricing, ecosystem and market headlines every hour.</p>
   </div>
 
-  <nav class="feed-tabs" id="feedTabs" aria-label="Feed tabs">
+  <nav class="feed-tabs" id="feedTabs" aria-label="Crossroads tabs">
     <button type="button" data-tab="recommended" class="active">Recommended</button>
     <button type="button" data-tab="news">News</button>
   </nav>
-  <p class="badge-legend" id="badgeLegend"></p>
 
   <div id="profileView" class="profile-view" hidden></div>
 
@@ -309,27 +303,14 @@
     </div>
   </section>
 
-  <nav class="channel-filters" id="channelFilters" aria-label="Filter by channel">
-    <button type="button" data-channel="" class="chip active">All channels</button>
-    <button type="button" data-channel="bitcoin" class="chip">#Bitcoin</button>
-    <button type="button" data-channel="binance" class="chip">#Binance</button>
-    <button type="button" data-channel="lilgcoin" class="chip">#LiLGcoin</button>
-    <button type="button" data-channel="satoshi" class="chip">#SatoshiNakamoto</button>
-    <button type="button" data-channel="macro" class="chip">#MarketMovers</button>
-  </nav>
 
-  <nav class="ticker-filters" id="tickerFilters" aria-label="Filter by ticker">
-    <button type="button" data-ticker="" class="chip active">All</button>
-    <button type="button" data-ticker="LGX" class="chip">LGX</button>
-    <button type="button" data-ticker="BTC" class="chip">BTC</button>
-    <button type="button" data-ticker="BNB" class="chip">BNB</button>
-    <button type="button" data-ticker="ASTER" class="chip">ASTER</button>
-    <button type="button" data-ticker="GIGGLE" class="chip">GIGGLE</button>
-    <button type="button" data-ticker="SIGN" class="chip">SIGN</button>
-    <button type="button" data-ticker="USDT" class="chip">USDT</button>
-  </nav>
 
-  <div id="feedStatus" class="feed-status" role="status">Loading feed…</div>
+  <div id="tagBar" class="tag-bar" hidden>
+    <span>Showing posts tagged <strong id="tagBarTag"></strong></span>
+    <button type="button" id="tagBarClear" class="ghost-btn">✕ Clear</button>
+  </div>
+
+  <div id="feedStatus" class="feed-status" role="status">Loading Crossroads…</div>
   <div id="feedList"></div>
   <button id="loadMore" class="load-more" type="button" hidden>Load more</button>
 </main>
@@ -372,8 +353,7 @@
   var state = {
     token: localStorage.getItem(TOKEN_KEY) || null,
     user: null,
-    ticker: "",
-    channel: "",
+    tag: "", // exact-hashtag filter (Austin, Dec 19 2026 evening)
     tab: "recommended",
     profile: null, // username when profile view is open
     profileTab: "posts",
@@ -407,14 +387,14 @@
   var BADGE_POINTS = "12.00,0.80 14.43,2.92 17.60,2.30 18.65,5.35 21.70,6.40 21.08,9.57 23.20,12.00 21.08,14.43 21.70,17.60 18.65,18.65 17.60,21.70 14.43,21.08 12.00,23.20 9.57,21.08 6.40,21.70 5.35,18.65 2.30,17.60 2.92,14.43 0.80,12.00 2.92,9.57 2.30,6.40 5.35,5.35 6.40,2.30 9.57,2.92";
   var BADGES = {
     gold:    { fill: "#F0B90B", check: "#0B0E11", stroke: "none",    label: "LiLGcoin Team", desc: "Gold badge — Austin and the LiLGcoin team." },
-    news:    { fill: "#0B0E11", check: "#F0B90B", stroke: "#F0B90B", label: "LiLGcoin News", desc: "Black badge with gold check — the official LiLGcoin News account." },
+    news:    { fill: "#0B0E11", check: "#F0B90B", stroke: "#F0B90B", label: "LiLGcoin News", desc: "Black badge with gold check — official LiLGcoin account (LiLGcoin News, LiLGcoin Crossroads)." },
     silver:  { fill: "#C0C6CE", check: "#0B0E11", stroke: "none",    label: "Verified Media", desc: "Silver badge — verified media outlet (Decrypt, Cointelegraph)." },
     profile: { fill: "#E8EAED", check: "#B8860B", stroke: "#F0B90B", label: "Verified", desc: "White-grey badge with gold check — verified high-profile account." },
   };
   function badgeTier(a) {
     if (!a) return "none";
     if (a.badge && BADGES[a.badge]) return a.badge;
-    if (a.id === "lilgcoin-news") return "news";
+    if (a.id === "lilgcoin-news" || a.id === "lilgcoin-crossroads") return "news";
     return a.verified ? "profile" : "none";
   }
   function verifiedBadge(size, tier) {
@@ -436,8 +416,8 @@
       verifiedBadge(size, tier) + "</button>";
   }
   function avatarHtml(a) {
-    if (a && a.id === "lilgcoin-news") {
-      return '<img class="avatar" src="logo.jpg" alt="LiLGcoin News">';
+    if (a && (a.id === "lilgcoin-news" || a.id === "lilgcoin-crossroads")) {
+      return '<img class="avatar" src="logo.jpg" alt="' + esc(a.displayName || "LiLGcoin") + '">';
     }
     if (a && a.avatarUrl) {
       return '<img class="avatar" src="' + esc(API + a.avatarUrl) + '" alt="">';
@@ -463,10 +443,10 @@
         return '<a class="cashtag" href="' + tickerHref(t) + '">$' + t + "</a>";
       })
       .replace(/#([A-Za-z0-9_]{1,30})/g, function (m, tag) {
-        var ch = CHANNEL_BY_TAG[tag.toLowerCase()];
-        return ch
-          ? '<button type="button" class="hashtag-pill tag-link" data-channel="' + ch + '">#' + tag + "</button>"
-          : "#" + tag;
+        // Austin Dec 19 2026 evening: clicking a hashtag shows all
+        // posts with that exact hashtag.
+        return '<button type="button" class="hashtag-pill tag-link" data-tag="' +
+          tag + '">#' + tag + "</button>";
       });
   }
   // Mentioned tickers for Binance-style market chips: primary ticker
@@ -728,7 +708,7 @@
       state.pendingImageId = null;
       $("composerPreview").hidden = true;
       $("composerMsg").textContent = "";
-      state.ticker = ""; state.channel = ""; syncFilters(); loadFeed(true);
+      setTagFilter(""); loadFeed(true);
     }).catch(function (err) {
       $("composerMsg").textContent = err.message;
     }).then(function () { $("postBtn").disabled = false; });
@@ -744,11 +724,20 @@
     var image = p.imageUrl
       ? '<img class="post-image" src="' + esc(API + p.imageUrl) + '" alt="Post picture" loading="lazy">'
       : "";
-    var tags = (p.hashtags && p.hashtags.length) ? p.hashtags : [];
+    // Austin Dec 19 2026: hashtags must not show twice. Tags already
+    // in the headline/body render as pills in the card (linkify), so
+    // only render below-card pills for tags not already shown there.
+    var inBodyTags = {};
+    ((p.headline || "") + " " + (p.body || "")).replace(/#([A-Za-z0-9_]{1,30})/g, function (m, tag) {
+      inBodyTags[tag.toLowerCase()] = true; return m;
+    });
+    var tags = (p.hashtags || []).filter(function (tag) {
+      return !inBodyTags[String(tag).replace(/^#/, "").toLowerCase()];
+    });
     var pills = tags.map(function (tag) {
-      var ch = CHANNEL_BY_TAG[String(tag).replace(/^#/, "").toLowerCase()] || p.channel || "";
-      return '<button type="button" class="hashtag-pill tag-link" data-channel="' +
-        esc(ch) + '">' + esc(tag) + "</button>";
+      var clean = String(tag).replace(/^#/, "");
+      return '<button type="button" class="hashtag-pill tag-link" data-tag="' +
+        esc(clean) + '">#' + esc(clean) + "</button>";
     }).join("");
     var chip = p.ticker
       ? '<a class="ticker-chip" href="' + tickerHref(p.ticker) + '">' + esc(p.ticker) + "</a>" : "";
@@ -781,25 +770,22 @@
       '<div class="comments" id="comments-' + esc(p.id) + '" hidden></div>' +
       "</article>";
   }
-  function syncFilters() {
-    $("tickerFilters").querySelectorAll(".chip").forEach(function (b) {
-      b.classList.toggle("active", b.dataset.ticker === state.ticker);
-    });
-    $("channelFilters").querySelectorAll(".chip").forEach(function (b) {
-      b.classList.toggle("active", b.dataset.channel === state.channel);
-    });
+  // Exact-hashtag filter + clear bar (chips deleted Dec 19 evening;
+  // the bar is the way back out of a hashtag-filtered view).
+  function setTagFilter(tag) {
+    state.tag = tag || "";
+    $("tagBar").hidden = !state.tag;
+    if (state.tag) $("tagBarTag").textContent = "#" + state.tag;
   }
-  $("tickerFilters").addEventListener("click", function (e) {
-    var btn = e.target.closest(".chip");
-    if (!btn) return;
-    state.ticker = btn.dataset.ticker;
-    syncFilters(); loadFeed(true);
-  });
-  $("channelFilters").addEventListener("click", function (e) {
-    var btn = e.target.closest(".chip");
-    if (!btn) return;
-    state.channel = btn.dataset.channel;
-    syncFilters(); loadFeed(true);
+  function applyTagFilter(tag) {
+    setTagFilter(tag);
+    if (state.profile) closeProfile(true);
+    loadFeed(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  $("tagBarClear").addEventListener("click", function () {
+    setTagFilter("");
+    loadFeed(true);
   });
   loadMore.addEventListener("click", function () { loadFeed(false); });
 
@@ -807,17 +793,16 @@
     if (state.loading) return;
     state.loading = true;
     if (reset) { state.offset = 0; feedList.innerHTML = ""; }
-    feedStatus.textContent = reset ? "Loading feed…" : "Loading more…";
+    feedStatus.textContent = reset ? "Loading Crossroads…" : "Loading more…";
     feedStatus.hidden = false;
     var q = "/feed?limit=20&offset=" + state.offset + "&tab=" + state.tab +
-      (state.ticker ? "&ticker=" + encodeURIComponent(state.ticker) : "") +
-      (state.channel ? "&channel=" + encodeURIComponent(state.channel) : "");
+      (state.tag ? "&tag=" + encodeURIComponent(state.tag) : "");
     api(q).then(function (j) {
       if (reset && !j.posts.length) {
         feedStatus.textContent = state.tab === "news"
           ? "No LiLGcoin News posts yet."
-          : (state.ticker || state.channel)
-            ? "No posts in this filter yet. Be the first to post."
+          : state.tag
+            ? "No posts tagged #" + state.tag + " yet."
             : "No posts yet. Be the first to post.";
       } else {
         feedStatus.hidden = true;
@@ -831,7 +816,7 @@
         if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
       }
     }).catch(function () {
-      feedStatus.textContent = "The Feed is unavailable right now. Check your connection and refresh.";
+      feedStatus.textContent = "Crossroads is unavailable right now. Check your connection and refresh.";
       loadMore.hidden = true;
     }).then(function () { state.loading = false; });
   }
@@ -857,10 +842,8 @@
       return;
     }
     var tagLink = e.target.closest(".tag-link");
-    if (tagLink && tagLink.dataset.channel) {
-      state.channel = tagLink.dataset.channel;
-      syncFilters(); loadFeed(true);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    if (tagLink && tagLink.dataset.tag) {
+      applyTagFilter(tagLink.dataset.tag);
       return;
     }
     var like = e.target.closest(".like-btn");
@@ -921,14 +904,7 @@
   }
 
 
-  // ---------- Recommended / News tabs + badge legend ----------
-  function renderLegend() {
-    $("badgeLegend").innerHTML =
-      "<span>Badges:</span>" +
-      Object.keys(BADGES).map(function (tier) {
-        return "<span>" + verifiedBadge(15, tier) + " " + esc(BADGES[tier].label) + "</span>";
-      }).join("");
-  }
+  // ---------- Recommended / News tabs ----------
   $("feedTabs").addEventListener("click", function (e) {
     var btn = e.target.closest("button[data-tab]");
     if (!btn) return;
@@ -936,23 +912,41 @@
     $("feedTabs").querySelectorAll("button").forEach(function (b) {
       b.classList.toggle("active", b.dataset.tab === state.tab);
     });
-    closeProfile();
+    closeProfile(true);
     loadFeed(true);
   });
 
   // ---------- individual profiles ----------
-  function closeProfile() {
+  // Each profile has its own page (Austin, Dec 19 2026 evening):
+  // feed.html?profile=username — shareable, back button works, not
+  // a tab; entered by clicking a name (or a shared link).
+  function profileFromUrl() {
+    var m = location.search.match(/[?&]profile=([A-Za-z0-9_]{3,24})/);
+    return m ? m[1] : null;
+  }
+  function closeProfile(push) {
+    var wasOpen = !!state.profile;
     state.profile = null;
     state.profilePinnedId = null;
     $("profileView").hidden = true;
     $("profileView").innerHTML = "";
     feedList.hidden = false;
-    $("channelFilters").hidden = false;
-    $("tickerFilters").hidden = false;
+    if (push && wasOpen && profileFromUrl()) {
+      history.pushState(null, "", location.pathname);
+    }
   }
+  window.addEventListener("popstate", function () {
+    var uname = profileFromUrl();
+    if (uname) {
+      if (state.profile !== uname) openProfile(uname, false);
+    } else if (state.profile) {
+      closeProfile(false);
+      loadFeed(true);
+    }
+  });
   function profileAvatar(p) {
-    if (p.id === "lilgcoin-news") {
-      return '<img class="profile-avatar" src="logo.jpg" alt="LiLGcoin News">';
+    if (p.id === "lilgcoin-news" || p.id === "lilgcoin-crossroads") {
+      return '<img class="profile-avatar" src="logo.jpg" alt="' + esc(p.displayName || "LiLGcoin") + '">';
     }
     if (p.avatarUrl) {
       return '<img class="profile-avatar" src="' + esc(API + p.avatarUrl) + '" alt="">';
@@ -960,25 +954,27 @@
     return '<span class="profile-avatar avatar-initial">' +
       esc((p.displayName || "?").charAt(0).toUpperCase()) + "</span>";
   }
-  function openProfile(username) {
+  function openProfile(username, push) {
     state.profile = username;
     state.profileTab = "posts";
+    if (push !== false && profileFromUrl() !== username) {
+      history.pushState(null, "", location.pathname + "?profile=" +
+        encodeURIComponent(username));
+    }
     var view = $("profileView");
     view.hidden = false;
     view.innerHTML = '<p class="feed-status">Loading profile…</p>';
     feedList.hidden = true;
     loadMore.hidden = true;
     feedStatus.hidden = true;
-    $("channelFilters").hidden = true;
-    $("tickerFilters").hidden = true;
     window.scrollTo({ top: 0, behavior: "smooth" });
     api("/profile/" + encodeURIComponent(username)).then(function (j) {
       if (state.profile !== username) return;
       renderProfile(j);
     }).catch(function (err) {
-      view.innerHTML = '<button type="button" class="ghost-btn back-btn" id="profileBack">← Back to Feed</button>' +
+      view.innerHTML = '<button type="button" class="ghost-btn back-btn" id="profileBack">← Back to Crossroads</button>' +
         '<p class="feed-status">' + esc(err.message || "Profile unavailable.") + "</p>";
-      $("profileBack").addEventListener("click", function () { closeProfile(); loadFeed(true); });
+      $("profileBack").addEventListener("click", function () { closeProfile(true); loadFeed(true); });
     });
   }
   function renderProfile(j) {
@@ -995,7 +991,7 @@
       : '<button type="button" class="' + (p.isFollowing ? "ghost-btn" : "gold-btn") +
         '" id="followBtn">' + (p.isFollowing ? "Following" : "Follow") + "</button>";
     var html =
-      '<button type="button" class="ghost-btn back-btn" id="profileBack">← Back to Feed</button>' +
+      '<button type="button" class="ghost-btn back-btn" id="profileBack">← Back to Crossroads</button>' +
       '<div class="profile-banner"></div>' +
       '<div class="profile-card">' +
         '<div class="profile-top">' + profileAvatar(p) + followBtn + "</div>" +
@@ -1024,7 +1020,7 @@
         '<div id="profilePosts"></div>' +
       "</div>";
     $("profileView").innerHTML = html;
-    $("profileBack").addEventListener("click", function () { closeProfile(); loadFeed(true); });
+    $("profileBack").addEventListener("click", function () { closeProfile(true); loadFeed(true); });
     var fb = $("followBtn");
     if (fb) fb.addEventListener("click", function () {
       if (!state.user) { openAuth("login"); return; }
@@ -1065,6 +1061,14 @@
       else renderProfilePosts(j);
     });
     $("profilePosts").addEventListener("click", function (e) {
+      var tagLink = e.target.closest(".tag-link");
+      if (tagLink && tagLink.dataset.tag) { applyTagFilter(tagLink.dataset.tag); return; }
+      var profileLink = e.target.closest(".profile-link");
+      if (profileLink && profileLink.dataset.username &&
+          profileLink.dataset.username !== p.username) {
+        openProfile(profileLink.dataset.username);
+        return;
+      }
       var badgeBtn = e.target.closest(".badge-btn");
       if (badgeBtn && BADGES[badgeBtn.dataset.badge]) {
         alert(BADGES[badgeBtn.dataset.badge].desc);
@@ -1123,9 +1127,10 @@
     });
   }
 
-  renderLegend();
   renderAuthBar();
   loadFeed(true);
+  var initialProfile = profileFromUrl();
+  if (initialProfile) openProfile(initialProfile, false);
 })();
 </script>
 
@@ -1159,7 +1164,7 @@
       <a href="magazine.html">Magazine</a>
       <a href="games.html">Games</a>
       <a href="earn-lgx.html">Trivia</a>
-      <a href="feed.html">Feed</a><a href="dashboard.html">Dashboard</a>
+      <a href="feed.html">Crossroads</a><a href="dashboard.html">Dashboard</a>
     </div>
     <div class="footer-col">
       <h4>Other:</h4>
