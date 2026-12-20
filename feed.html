@@ -165,7 +165,41 @@
   .auth-switch { text-align: center; margin-top: 16px; color: #848E9C; font-size: 14px; }
   .auth-switch button { background: none; border: none; color: #F0B90B; font-weight: 700; cursor: pointer; font: inherit; }
   footer { background: #fff; }
-  @media (max-width: 560px) { .post-card, .chip-row, .post-actions, .comments, .hashtag-pills, .market-chips { margin-left: 0; } }
+  /* Recommended / News top tabs (Austin, Dec 19 2026; Binance Square cue) */
+  .feed-tabs { display: flex; gap: 28px; border-bottom: 1px solid #1E2329; margin-bottom: 18px; }
+  .feed-tabs button { background: none; border: none; color: #848E9C; font: inherit; font-size: 19px; font-weight: 700; padding: 10px 2px; cursor: pointer; position: relative; }
+  .feed-tabs button.active { color: #fff; }
+  .feed-tabs button.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: #F0B90B; border-radius: 2px; }
+  .badge-legend { color: #848E9C; font-size: 13px; margin: -6px 0 16px; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
+  .badge-legend .verified { vertical-align: -3px; }
+  .author-link { background: none; border: none; font: inherit; cursor: pointer; padding: 0; text-align: left; }
+  .avatar-btn { background: none; border: none; cursor: pointer; padding: 0; flex: none; }
+  .badge-btn { background: none; border: none; cursor: pointer; padding: 0; }
+  /* Individual profile (Austin, Dec 19 2026) */
+  .profile-view { margin-bottom: 20px; }
+  .profile-banner { height: 110px; border-radius: 14px 14px 0 0; background: linear-gradient(135deg, #F0B90B 0%, #8a6d00 55%, #161A1E 100%); }
+  .profile-card { background: #161A1E; border: 1px solid #1E2329; border-top: none; border-radius: 0 0 14px 14px; padding: 0 20px 20px; }
+  .profile-top { display: flex; align-items: flex-end; justify-content: space-between; }
+  .profile-avatar { width: 92px; height: 92px; border-radius: 50%; border: 4px solid #161A1E; margin-top: -46px; object-fit: cover; background: #2B3139; }
+  .profile-avatar.avatar-initial { display: inline-flex; align-items: center; justify-content: center; color: #F0B90B; font-weight: 800; font-size: 38px; }
+  .profile-name { color: #fff; font-size: 26px; font-weight: 800; margin-top: 10px; }
+  .profile-badge-label { color: #F0B90B; font-weight: 700; font-size: 15px; margin: 2px 0 8px; }
+  .profile-bio { color: #EAECEF; margin-bottom: 12px; white-space: pre-wrap; word-break: break-word; }
+  .profile-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .profile-chip { background: #1E2329; color: #C8CDD4; border-radius: 7px; padding: 5px 11px; font-size: 13px; font-weight: 600; }
+  .profile-chip.gold { background: #2b2305; color: #F0B90B; }
+  .profile-counts { display: flex; gap: 26px; flex-wrap: wrap; color: #848E9C; font-size: 15px; }
+  .profile-counts strong { color: #fff; }
+  .profile-tabs { display: flex; gap: 26px; border-bottom: 1px solid #1E2329; margin: 20px 0 6px; }
+  .profile-tabs button { background: none; border: none; color: #848E9C; font: inherit; font-size: 17px; font-weight: 700; padding: 9px 2px; cursor: pointer; position: relative; }
+  .profile-tabs button.active { color: #fff; }
+  .profile-tabs button.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: #F0B90B; }
+  .pinned-label { color: #F6465D; font-weight: 800; font-size: 13px; letter-spacing: .06em; margin: 14px 0 0 54px; }
+  .reply-item { border-bottom: 1px solid #1E2329; padding: 14px 2px; color: #C8CDD4; }
+  .reply-item .muted { display: block; margin-bottom: 4px; }
+  .bio-edit textarea { width: 100%; background: #0B0E11; color: #EAECEF; border: 1px solid #2B3139; border-radius: 8px; padding: 10px 12px; font: inherit; margin-bottom: 10px; }
+  .back-btn { margin-bottom: 14px; }
+  @media (max-width: 560px) { .post-card, .chip-row, .post-actions, .comments, .hashtag-pills, .market-chips, .pinned-label { margin-left: 0; } }
 </style>
 </head>
 <body>
@@ -244,6 +278,14 @@
     <h1>Feed</h1>
     <p>Crypto posts from the LiLGcoin community — and <strong>LiLGcoin News</strong>, posting pricing, ecosystem and market headlines every hour.</p>
   </div>
+
+  <nav class="feed-tabs" id="feedTabs" aria-label="Feed tabs">
+    <button type="button" data-tab="recommended" class="active">Recommended</button>
+    <button type="button" data-tab="news">News</button>
+  </nav>
+  <p class="badge-legend" id="badgeLegend"></p>
+
+  <div id="profileView" class="profile-view" hidden></div>
 
   <div id="authBar" class="auth-bar"></div>
 
@@ -332,6 +374,9 @@
     user: null,
     ticker: "",
     channel: "",
+    tab: "recommended",
+    profile: null, // username when profile view is open
+    profileTab: "posts",
     pendingImageId: null,
     offset: 0,
     loading: false,
@@ -355,16 +400,40 @@
     if (s < 604800) return Math.floor(s / 86400) + "d ago";
     return new Date(ts).toLocaleDateString();
   }
-  // Verified badge A (Austin, Dec 18 2026): Twitter-style scalloped
-  // seal, LiLGcoin gold #F0B90B, black check.
+  // Badge tiers (Austin, Dec 19, 2026 — across all LGX platforms):
+  // gold = Austin + team; news = LiLGcoin News (black seal, gold
+  // check + outline); silver = Decrypt + Cointelegraph; profile =
+  // other high profiles (white-ish grey, gold check + outline).
   var BADGE_POINTS = "12.00,0.80 14.43,2.92 17.60,2.30 18.65,5.35 21.70,6.40 21.08,9.57 23.20,12.00 21.08,14.43 21.70,17.60 18.65,18.65 17.60,21.70 14.43,21.08 12.00,23.20 9.57,21.08 6.40,21.70 5.35,18.65 2.30,17.60 2.92,14.43 0.80,12.00 2.92,9.57 2.30,6.40 5.35,5.35 6.40,2.30 9.57,2.92";
-  function verifiedBadge(size) {
+  var BADGES = {
+    gold:    { fill: "#F0B90B", check: "#0B0E11", stroke: "none",    label: "LiLGcoin Team", desc: "Gold badge — Austin and the LiLGcoin team." },
+    news:    { fill: "#0B0E11", check: "#F0B90B", stroke: "#F0B90B", label: "LiLGcoin News", desc: "Black badge with gold check — the official LiLGcoin News account." },
+    silver:  { fill: "#C0C6CE", check: "#0B0E11", stroke: "none",    label: "Verified Media", desc: "Silver badge — verified media outlet (Decrypt, Cointelegraph)." },
+    profile: { fill: "#E8EAED", check: "#B8860B", stroke: "#F0B90B", label: "Verified", desc: "White-grey badge with gold check — verified high-profile account." },
+  };
+  function badgeTier(a) {
+    if (!a) return "none";
+    if (a.badge && BADGES[a.badge]) return a.badge;
+    if (a.id === "lilgcoin-news") return "news";
+    return a.verified ? "profile" : "none";
+  }
+  function verifiedBadge(size, tier) {
+    tier = BADGES[tier] ? tier : "gold";
+    var b = BADGES[tier];
     size = size || 17;
-    return '<span class="verified" title="Verified" aria-label="Verified">' +
+    return '<span class="verified" title="' + esc(b.label) + '" aria-label="' + esc(b.label) + '">' +
       '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" aria-hidden="true">' +
-      '<polygon points="' + BADGE_POINTS + '" fill="#F0B90B"/>' +
-      '<path d="M8.2 12.4l2.5 2.5 5.1-5.6" fill="none" stroke="#0B0E11" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<polygon points="' + BADGE_POINTS + '" fill="' + b.fill + '"' +
+      (b.stroke !== "none" ? ' stroke="' + b.stroke + '" stroke-width="1.1"' : "") + "/>" +
+      '<path d="M8.2 12.4l2.5 2.5 5.1-5.6" fill="none" stroke="' + b.check + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
       "</svg></span>";
+  }
+  function authorBadge(a, size) {
+    var tier = badgeTier(a);
+    if (tier === "none") return "";
+    return '<button type="button" class="badge-btn" data-badge="' + tier +
+      '" aria-label="' + esc(BADGES[tier].label) + ' badge">' +
+      verifiedBadge(size, tier) + "</button>";
   }
   function avatarHtml(a) {
     if (a && a.id === "lilgcoin-news") {
@@ -458,7 +527,7 @@
     return "$" + p.toFixed(8);
   }
   function fillMarketBars() {
-    var chips = feedList.querySelectorAll(".market-chip[data-ticker]:not([data-filled])");
+    var chips = document.querySelectorAll(".market-chip[data-ticker]:not([data-filled])");
     if (!chips.length) return;
     loadMarket().then(function (m) {
       chips.forEach(function (chip) {
@@ -532,7 +601,7 @@
     if (state.user) {
       bar.innerHTML = '<span class="who">' + avatarHtml(state.user) +
         '<span>Posting as <strong>' + esc(state.user.displayName) + "</strong>" +
-        (state.user.verified ? verifiedBadge(16) : "") +
+        authorBadge(state.user, 16) +
         ' <span class="handle">@' + esc(state.user.username) + "</span></span></span>" +
         '<span><button type="button" id="avatarBtn" class="pic-btn">' +
         (state.user.avatarUrl ? "Change picture" : "Add profile picture") + "</button> " +
@@ -669,7 +738,7 @@
   function postHtml(p) {
     var a = p.author || {};
     var isNews = a.id === "lilgcoin-news";
-    var verified = a.verified ? verifiedBadge(17) : "";
+    var verified = authorBadge(a, 17);
     var headline = p.headline ? '<h3>' + linkify(esc(p.headline)) + "</h3>" : "";
     // No "Source" line (Austin, Dec 18 2026): hashtag topics instead.
     var image = p.imageUrl
@@ -690,9 +759,12 @@
             '</span><span class="chg na">loading…</span></a>';
         }).join("") + "</div>"
       : "";
+    var mine = state.user && a.id === state.user.id;
+    var pinnedHere = state.profilePinnedId && state.profilePinnedId === p.id;
     return '<article class="post" id="post-' + esc(p.id) + '">' +
-      '<div class="post-head">' + avatarHtml(a) +
-        '<div><span class="author">' + esc(a.displayName || "Unknown") + verified + "</span>" +
+      '<div class="post-head">' +
+        '<button type="button" class="avatar-btn profile-link" data-username="' + esc(a.username || "") + '" aria-label="View profile">' + avatarHtml(a) + "</button>" +
+        '<div><button type="button" class="author-link profile-link" data-username="' + esc(a.username || "") + '"><span class="author">' + esc(a.displayName || "Unknown") + "</span></button>" + verified +
         ' <span class="handle">@' + esc(a.username || "") + "</span>" +
         ' <span class="dot">·</span> <time>' + timeAgo(p.createdAt) + "</time></div></div>" +
       '<div class="post-card">' + headline + "<p>" + linkify(esc(p.body)) + "</p>" + image + "</div>" +
@@ -703,6 +775,8 @@
         '<button type="button" class="act comment-btn" data-id="' + esc(p.id) + '">💬 <span>' + (p.commentCount || 0) + "</span></button>" +
         '<button type="button" class="act like-btn' + (p.likedByMe ? " liked" : "") + '" data-id="' + esc(p.id) + '">👍 <span>' + (p.likeCount || 0) + "</span></button>" +
         '<button type="button" class="act share-btn" data-id="' + esc(p.id) + '">↗ Share</button>' +
+        (mine ? '<button type="button" class="act pin-btn" data-id="' + esc(p.id) + '">' +
+          (pinnedHere ? "📌 Unpin" : "📌 Pin") + "</button>" : "") +
       "</div>" +
       '<div class="comments" id="comments-' + esc(p.id) + '" hidden></div>' +
       "</article>";
@@ -735,14 +809,16 @@
     if (reset) { state.offset = 0; feedList.innerHTML = ""; }
     feedStatus.textContent = reset ? "Loading feed…" : "Loading more…";
     feedStatus.hidden = false;
-    var q = "/feed?limit=20&offset=" + state.offset +
+    var q = "/feed?limit=20&offset=" + state.offset + "&tab=" + state.tab +
       (state.ticker ? "&ticker=" + encodeURIComponent(state.ticker) : "") +
       (state.channel ? "&channel=" + encodeURIComponent(state.channel) : "");
     api(q).then(function (j) {
       if (reset && !j.posts.length) {
-        feedStatus.textContent = (state.ticker || state.channel)
-          ? "No posts in this filter yet. Be the first to post."
-          : "No posts yet. Be the first to post.";
+        feedStatus.textContent = state.tab === "news"
+          ? "No LiLGcoin News posts yet."
+          : (state.ticker || state.channel)
+            ? "No posts in this filter yet. Be the first to post."
+            : "No posts yet. Be the first to post.";
       } else {
         feedStatus.hidden = true;
       }
@@ -761,6 +837,25 @@
   }
 
   feedList.addEventListener("click", function (e) {
+    var profileLink = e.target.closest(".profile-link");
+    if (profileLink && profileLink.dataset.username) {
+      openProfile(profileLink.dataset.username);
+      return;
+    }
+    var badgeBtn = e.target.closest(".badge-btn");
+    if (badgeBtn && BADGES[badgeBtn.dataset.badge]) {
+      alert(BADGES[badgeBtn.dataset.badge].desc);
+      return;
+    }
+    var pinBtn = e.target.closest(".pin-btn");
+    if (pinBtn) {
+      api("/posts/" + pinBtn.dataset.id + "/pin", { method: "POST" }).then(function (j) {
+        state.profilePinnedId = j.pinnedPostId;
+        pinBtn.textContent = j.pinnedPostId ? "📌 Unpin" : "📌 Pin";
+        if (state.profile) openProfile(state.profile);
+      }).catch(function (err) { alert(err.message); });
+      return;
+    }
     var tagLink = e.target.closest(".tag-link");
     if (tagLink && tagLink.dataset.channel) {
       state.channel = tagLink.dataset.channel;
@@ -797,8 +892,9 @@
     box.innerHTML = '<p class="muted">Loading comments…</p>';
     api("/posts/" + postId + "/comments").then(function (j) {
       var html = j.comments.map(function (c) {
-        return '<div class="comment"><strong>' + esc(c.author.displayName) + "</strong>" +
-          (c.author.verified ? verifiedBadge(14) : "") + " " +
+        return '<div class="comment"><button type="button" class="author-link profile-link" data-username="' +
+          esc(c.author.username || "") + '"><strong>' + esc(c.author.displayName) + "</strong></button>" +
+          authorBadge(c.author, 14) + " " +
           '<span class="handle">@' + esc(c.author.username) + "</span> · " + timeAgo(c.createdAt) +
           "<p>" + linkify(esc(c.body)) + "</p></div>";
       }).join("") || '<p class="muted">No comments yet.</p>';
@@ -824,6 +920,210 @@
     });
   }
 
+
+  // ---------- Recommended / News tabs + badge legend ----------
+  function renderLegend() {
+    $("badgeLegend").innerHTML =
+      "<span>Badges:</span>" +
+      Object.keys(BADGES).map(function (tier) {
+        return "<span>" + verifiedBadge(15, tier) + " " + esc(BADGES[tier].label) + "</span>";
+      }).join("");
+  }
+  $("feedTabs").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-tab]");
+    if (!btn) return;
+    state.tab = btn.dataset.tab;
+    $("feedTabs").querySelectorAll("button").forEach(function (b) {
+      b.classList.toggle("active", b.dataset.tab === state.tab);
+    });
+    closeProfile();
+    loadFeed(true);
+  });
+
+  // ---------- individual profiles ----------
+  function closeProfile() {
+    state.profile = null;
+    state.profilePinnedId = null;
+    $("profileView").hidden = true;
+    $("profileView").innerHTML = "";
+    feedList.hidden = false;
+    $("channelFilters").hidden = false;
+    $("tickerFilters").hidden = false;
+  }
+  function profileAvatar(p) {
+    if (p.id === "lilgcoin-news") {
+      return '<img class="profile-avatar" src="logo.jpg" alt="LiLGcoin News">';
+    }
+    if (p.avatarUrl) {
+      return '<img class="profile-avatar" src="' + esc(API + p.avatarUrl) + '" alt="">';
+    }
+    return '<span class="profile-avatar avatar-initial">' +
+      esc((p.displayName || "?").charAt(0).toUpperCase()) + "</span>";
+  }
+  function openProfile(username) {
+    state.profile = username;
+    state.profileTab = "posts";
+    var view = $("profileView");
+    view.hidden = false;
+    view.innerHTML = '<p class="feed-status">Loading profile…</p>';
+    feedList.hidden = true;
+    loadMore.hidden = true;
+    feedStatus.hidden = true;
+    $("channelFilters").hidden = true;
+    $("tickerFilters").hidden = true;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    api("/profile/" + encodeURIComponent(username)).then(function (j) {
+      if (state.profile !== username) return;
+      renderProfile(j);
+    }).catch(function (err) {
+      view.innerHTML = '<button type="button" class="ghost-btn back-btn" id="profileBack">← Back to Feed</button>' +
+        '<p class="feed-status">' + esc(err.message || "Profile unavailable.") + "</p>";
+      $("profileBack").addEventListener("click", function () { closeProfile(); loadFeed(true); });
+    });
+  }
+  function renderProfile(j) {
+    var p = j.profile;
+    state.profilePinnedId = p.pinnedPostId || null;
+    var tier = badgeTier(p);
+    var chips = [];
+    if (tier !== "none") chips.push('<span class="profile-chip gold">' + esc(BADGES[tier].label) + "</span>");
+    if (p.createdAt) chips.push('<span class="profile-chip">Member since ' +
+      esc(new Date(p.createdAt).toLocaleDateString(undefined, { month: "short", year: "numeric" })) + "</span>");
+    chips.push('<span class="profile-chip">' + p.postCount + (p.postCount === 1 ? " post" : " posts") + "</span>");
+    var followBtn = p.isMe
+      ? '<button type="button" class="ghost-btn" id="editBioBtn">Edit bio</button>'
+      : '<button type="button" class="' + (p.isFollowing ? "ghost-btn" : "gold-btn") +
+        '" id="followBtn">' + (p.isFollowing ? "Following" : "Follow") + "</button>";
+    var html =
+      '<button type="button" class="ghost-btn back-btn" id="profileBack">← Back to Feed</button>' +
+      '<div class="profile-banner"></div>' +
+      '<div class="profile-card">' +
+        '<div class="profile-top">' + profileAvatar(p) + followBtn + "</div>" +
+        '<div class="profile-name">' + esc(p.displayName) + authorBadge(p, 22) + "</div>" +
+        (tier !== "none"
+          ? '<div class="profile-badge-label">' + verifiedBadge(16, tier) + " " + esc(BADGES[tier].label) + "</div>"
+          : "") +
+        '<div class="handle">@' + esc(p.username) + "</div>" +
+        (p.bio ? '<p class="profile-bio">' + esc(p.bio) + "</p>" : "") +
+        '<div id="bioEdit" class="bio-edit" hidden>' +
+          '<textarea id="bioText" rows="3" maxlength="160" placeholder="Tell the community about yourself…">' +
+          esc(p.bio || "") + "</textarea>" +
+          '<button type="button" class="gold-btn" id="bioSave">Save bio</button> ' +
+          '<button type="button" class="ghost-btn" id="bioCancel">Cancel</button>' +
+          '<span id="bioMsg" class="msg"></span></div>' +
+        '<div class="profile-chips">' + chips.join("") + "</div>" +
+        '<div class="profile-counts">' +
+          "<span><strong>" + p.followingCount + "</strong> Following</span>" +
+          '<span><strong id="followerCount">' + p.followerCount + "</strong> Followers</span>" +
+          "<span><strong>" + p.likedCount + "</strong> Liked</span>" +
+        "</div>" +
+        '<nav class="profile-tabs" id="profileTabs">' +
+          '<button type="button" data-ptab="posts" class="active">Posts</button>' +
+          '<button type="button" data-ptab="replies">Replies</button>' +
+        "</nav>" +
+        '<div id="profilePosts"></div>' +
+      "</div>";
+    $("profileView").innerHTML = html;
+    $("profileBack").addEventListener("click", function () { closeProfile(); loadFeed(true); });
+    var fb = $("followBtn");
+    if (fb) fb.addEventListener("click", function () {
+      if (!state.user) { openAuth("login"); return; }
+      fb.disabled = true;
+      api("/profile/" + encodeURIComponent(p.username) + "/follow", { method: "POST" })
+        .then(function (res) {
+          p.isFollowing = res.isFollowing;
+          $("followerCount").textContent = res.followerCount;
+          fb.textContent = res.isFollowing ? "Following" : "Follow";
+          fb.className = res.isFollowing ? "ghost-btn" : "gold-btn";
+        }).catch(function (err) { alert(err.message); })
+        .then(function () { fb.disabled = false; });
+    });
+    var eb = $("editBioBtn");
+    if (eb) eb.addEventListener("click", function () { $("bioEdit").hidden = false; $("bioText").focus(); });
+    var bc = $("bioCancel");
+    if (bc) bc.addEventListener("click", function () { $("bioEdit").hidden = true; });
+    var bs = $("bioSave");
+    if (bs) bs.addEventListener("click", function () {
+      bs.disabled = true;
+      api("/auth/profile", { method: "POST", body: { bio: $("bioText").value.trim() } })
+        .then(function (res) {
+          state.user = res.user;
+          localStorage.setItem(USER_KEY, JSON.stringify(res.user));
+          renderAuthBar();
+          openProfile(p.username);
+        }).catch(function (err) { $("bioMsg").textContent = err.message; })
+        .then(function () { bs.disabled = false; });
+    });
+    $("profileTabs").addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-ptab]");
+      if (!btn) return;
+      state.profileTab = btn.dataset.ptab;
+      $("profileTabs").querySelectorAll("button").forEach(function (b) {
+        b.classList.toggle("active", b.dataset.ptab === state.profileTab);
+      });
+      if (state.profileTab === "replies") loadReplies(p.username);
+      else renderProfilePosts(j);
+    });
+    $("profilePosts").addEventListener("click", function (e) {
+      var badgeBtn = e.target.closest(".badge-btn");
+      if (badgeBtn && BADGES[badgeBtn.dataset.badge]) {
+        alert(BADGES[badgeBtn.dataset.badge].desc);
+        return;
+      }
+      var pinBtn = e.target.closest(".pin-btn");
+      if (pinBtn) {
+        api("/posts/" + pinBtn.dataset.id + "/pin", { method: "POST" })
+          .then(function () { openProfile(p.username); })
+          .catch(function (err) { alert(err.message); });
+        return;
+      }
+      var like = e.target.closest(".like-btn");
+      if (like) {
+        if (!state.user) { openAuth("login"); return; }
+        api("/posts/" + like.dataset.id + "/like", { method: "POST" }).then(function (res) {
+          like.classList.toggle("liked", res.likedByMe);
+          like.querySelector("span").textContent = res.likeCount;
+        }).catch(function () {});
+        return;
+      }
+      var commentBtn = e.target.closest(".comment-btn");
+      if (commentBtn) toggleComments(commentBtn.dataset.id, commentBtn);
+    });
+    renderProfilePosts(j);
+    fillMarketBars();
+  }
+  function renderProfilePosts(j) {
+    var box = $("profilePosts");
+    if (!box) return;
+    var html = "";
+    if (j.pinnedPost) {
+      html += '<div class="pinned-label">📌 PINNED</div>' + postHtml(j.pinnedPost);
+    }
+    var rest = (j.posts || []).filter(function (post) {
+      return !j.pinnedPost || post.id !== j.pinnedPost.id;
+    });
+    html += rest.map(postHtml).join("");
+    box.innerHTML = html || '<p class="feed-status">No posts yet.</p>';
+    fillMarketBars();
+  }
+  function loadReplies(username) {
+    var box = $("profilePosts");
+    box.innerHTML = '<p class="feed-status">Loading replies…</p>';
+    api("/profile/" + encodeURIComponent(username) + "/replies").then(function (j) {
+      if (state.profile !== username || state.profileTab !== "replies") return;
+      box.innerHTML = j.replies.length
+        ? j.replies.map(function (r) {
+            return '<div class="reply-item"><span class="muted">Replying to ' +
+              esc(r.postHeadline || "a post") + " · " + timeAgo(r.createdAt) + "</span>" +
+              linkify(esc(r.body)) + "</div>";
+          }).join("")
+        : '<p class="feed-status">No replies yet.</p>';
+    }).catch(function () {
+      box.innerHTML = '<p class="feed-status">Replies unavailable right now.</p>';
+    });
+  }
+
+  renderLegend();
   renderAuthBar();
   loadFeed(true);
 })();
