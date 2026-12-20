@@ -239,19 +239,21 @@ const fmtUsd=(n,d)=>"$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:
 const chgHtml=p=>{p=Number(p);if(!isFinite(p))return '<span class="muted">24h —</span>';
   return '<span class="'+(p>=0?"up":"down")+'">'+(p>=0?"+":"")+p.toFixed(2)+'% 24h</span>';};
 async function getJson(url){const r=await fetch(url);if(!r.ok)throw new Error(r.status);return r.json();}
-/* Gauge band colors (Austin Dec 20, 2026): 0-24 red, 25-49 orange,
-   50-74 yellow/gold, 75-100 green — same bands on both gauges and on
-   each Quantum Fear component bar, colored by its own value. */
+/* Gauge band colors (Austin Dec 20, 2026): Fear & Greed 0-24 red,
+   25-49 orange, 50-74 yellow/gold, 75-100 green. Quantum Fear REVERSED
+   (Austin: "Reverse everything"): gauge arc, band label and component
+   bars green low -> red high. */
 const bandColor=v=>{v=Number(v);if(!isFinite(v))return "#F0B90B";
   return v<25?"#F6465D":v<50?"#F97316":v<75?"#F0B90B":"#0ECB81";};
-function gaugeSvg(value,color){
+const qColor=v=>bandColor(100-Number(v));
+function gaugeSvg(value,rev){const bc=rev?qColor:bandColor;
   const v=Math.max(0,Math.min(100,Number(value)||0)), ang=Math.PI*(1-v/100);
   const x=100+78*Math.cos(ang), y=96-78*Math.sin(ang);
   const arc=(a,b,c)=>{const p=t=>[100+78*Math.cos(Math.PI*(1-t/100)),96-78*Math.sin(Math.PI*(1-t/100))];
     const [x1,y1]=p(a),[x2,y2]=p(b);
     return '<path d="M'+x1.toFixed(1)+' '+y1.toFixed(1)+' A78 78 0 0 1 '+x2.toFixed(1)+' '+y2.toFixed(1)+'" stroke="'+c+'" stroke-width="15" fill="none" stroke-linecap="round"/>';};
   return '<svg viewBox="0 0 200 108" width="220" role="img" aria-label="Gauge '+v+' of 100">'
-    +arc(2,24,bandColor(12))+arc(27,49,bandColor(37))+arc(52,74,bandColor(62))+arc(77,98,bandColor(87))
+    +arc(2,24,bc(12))+arc(27,49,bc(37))+arc(52,74,bc(62))+arc(77,98,bc(87))
     +'<line x1="100" y1="96" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#fff" stroke-width="3"/>'
     +'<circle cx="100" cy="96" r="6" fill="#fff"/></svg>';
 }
@@ -353,11 +355,11 @@ async function loadQfi(){
     const q=d.latest||d, parts=q.parts||{}, weights=q.weights||{};
     const rows=[["News","news"],["Market","market"],["Attention","attention"],["Early BTC","canary"],["Q stocks","stocks"]]
       .map(([label,k])=>'<div class="bar-row"><span>'+label+(weights[k]?' <span class="muted">'+weights[k]+'%</span>':'')+'</span>'
-        +'<span class="bar"><i style="width:'+Math.max(0,Math.min(100,Number(parts[k])||0))+'%;background:'+bandColor(parts[k])+'"></i></span>'
+        +'<span class="bar"><i style="width:'+Math.max(0,Math.min(100,Number(parts[k])||0))+'%;background:'+qColor(parts[k])+'"></i></span>'
         +'<span>'+(parts[k]==null?"—":Math.round(parts[k]))+'</span></div>').join("");
     $("qfiBox").innerHTML='<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:center">'
-      +'<div class="gauge-box">'+gaugeSvg(q.value)+'<div class="gauge-val">'+Math.round(q.value)+'</div>'
-      +'<div class="gauge-band" style="color:'+bandColor(q.value)+'">'+esc(q.band)+'</div>'
+      +'<div class="gauge-box">'+gaugeSvg(q.value,true)+'<div class="gauge-val">'+Math.round(q.value)+'</div>'
+      +'<div class="gauge-band" style="color:'+qColor(q.value)+'">'+esc(q.band)+'</div>'
       +'<p class="muted">vs yesterday '+(q.change>0?"+":"")+esc(q.change)+'</p></div>'
       +'<div style="flex:1;min-width:240px">'+rows+'</div></div>';
     const inp=q.inputs||{}, events=(d.canaryEvents||q.canaryEvents||[]).slice(0,6);
