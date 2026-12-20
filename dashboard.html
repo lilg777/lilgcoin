@@ -41,7 +41,11 @@
   .alert-banner.show{display:block;animation:pulse 1.6s ease-in-out infinite;}
   @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(246,70,93,.0)}50%{box-shadow:0 0 26px 4px rgba(246,70,93,.55)}}
   .alert-banner h2{font-size:24px;letter-spacing:.4px;} .alert-banner a{color:#FFD54A;font-weight:700;}
-  .strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px;scrollbar-width:thin;}
+  .strip{overflow:hidden;margin-bottom:16px;padding-bottom:2px;mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);}
+  .strip-track{display:flex;gap:10px;width:max-content;animation:tickscroll 30s linear infinite;}
+  .strip:hover .strip-track,.strip:active .strip-track,.strip.paused .strip-track{animation-play-state:paused;}
+  @keyframes tickscroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion:reduce){.strip{overflow-x:auto;mask-image:none}.strip-track{animation:none}}
   .tick{flex:none;background:#161A1E;border:1px solid #1E2329;border-radius:10px;padding:9px 14px;font-size:14px;white-space:nowrap;}
   .tick b{color:#fff;} .up{color:#0ECB81;} .down{color:#F6465D;} .muted{color:#848E9C;}
   .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;}
@@ -109,7 +113,7 @@
 
   <div id="satoshiAlert" class="alert-banner" role="alert"></div>
 
-  <div class="strip" id="tickerStrip"><span class="tick muted">Loading tickers…</span></div>
+  <div class="strip" id="tickerStrip" aria-label="Live tickers"><div class="strip-track" id="tickerTrack"><span class="tick muted">Loading tickers…</span></div></div>
 
   <div class="grid">
     <section class="panel span12">
@@ -148,13 +152,13 @@
 
     <section class="panel span6">
       <h2>Trade Flow · BTC · Last 5 Min <span class="live" id="flowLive"></span></h2>
-      <div id="flowBox"><p class="unavail">Connecting to Binance trade stream…</p></div>
+      <div id="flowBox"><p class="unavail">Connecting to live BTC trade stream…</p></div>
     </section>
 
     <section class="panel span6">
-      <h2>Liquidations · BTC Futures <span class="live" id="liqLive"></span></h2>
-      <div id="liqBox"><p class="unavail">Connecting to Binance liquidation stream…</p></div>
-      <p class="credit">Real forced liquidations from Binance futures public stream.</p>
+      <h2>Liquidations · Futures <span class="live" id="liqLive"></span></h2>
+      <div id="liqBox"><p class="unavail">Connecting to live liquidation stream…</p></div>
+      <p class="credit">Real forced liquidations from public futures streams (OKX, with Bybit/Binance fallback). BTC highlighted; 1H totals are BTC.</p>
     </section>
 
     <section class="panel span12">
@@ -231,10 +235,18 @@ async function loadPrices(){
   try{
     const cg=await getJson("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,binancecoin,aster-2,giggle-fund,sign-global&vs_currencies=usd&include_24hr_change=true");
     const names={bitcoin:"BTC",binancecoin:"BNB","aster-2":"ASTER","giggle-fund":"GIGGLE","sign-global":"SIGN"};
-    $("tickerStrip").innerHTML=Object.keys(names).filter(k=>cg[k]).map(k=>
-      '<span class="tick"><b>'+names[k]+'</b> '+fmtUsd(cg[k].usd,cg[k].usd<1?4:2)+' '+chgHtml(cg[k].usd_24h_change)+'</span>').join("")
-      ||'<span class="tick muted">Tickers unavailable</span>';
-  }catch(e){ $("tickerStrip").innerHTML='<span class="tick muted">Tickers unavailable</span>'; }
+    const keys=Object.keys(names).filter(k=>cg[k]);
+    const tickHtml=k=>'<b>'+names[k]+'</b> '+fmtUsd(cg[k].usd,cg[k].usd<1?4:2)+' '+chgHtml(cg[k].usd_24h_change);
+    const track=$("tickerTrack");
+    if(keys.length&&track.querySelector("[data-tick]")){
+      for(const k of keys)track.querySelectorAll('[data-tick="'+k+'"]').forEach(el=>{el.innerHTML=tickHtml(k);});
+    }else if(keys.length){
+      const once=keys.map(k=>'<span class="tick" data-tick="'+k+'">'+tickHtml(k)+'</span>').join("");
+      track.innerHTML=once+once.replace(/data-tick=/g,'aria-hidden="true" data-tick=');
+      const half=track.scrollWidth/2;
+      if(half>0)track.style.animationDuration=Math.max(12,half/55)+"s";
+    }else{ track.innerHTML='<span class="tick muted">Tickers unavailable</span>'; }
+  }catch(e){ if(!$("tickerTrack").querySelector("[data-tick]"))$("tickerTrack").innerHTML='<span class="tick muted">Tickers unavailable</span>'; }
   loadStats();
 }
 async function loadStats(){
@@ -245,7 +257,7 @@ async function loadStats(){
     tiles.push('<div class="tile"><div class="k">Day range</div><div class="v" style="font-size:16px">'+fmtUsd(lo,0)+' – '+fmtUsd(hi,0)+'</div><div class="range-track"><div class="range-dot" style="left:'+pct+'%"></div></div></div>');
     tiles.push('<div class="tile"><div class="k">24h volume</div><div class="v">'+Number(btc24.volume).toLocaleString("en-US",{maximumFractionDigits:0})+' BTC</div></div>');
   }
-  tiles.push('<div class="tile"><div class="k">Traded past minute</div><div class="v" id="tileMinute">'+tradedPastMinute.toFixed(2)+' BTC</div></div>');
+  tiles.push('<div class="tile"><div class="k">Traded past minute · live</div><div class="v" id="tileMinute">'+(flowSource?tradedPastMinute.toFixed(2):'—')+' BTC</div></div>');
   try{
     const oi=await getJson("https://fapi.binance.com/fapi/v1/openInterest?symbol=BTCUSDT");
     if(oi.openInterest)tiles.push('<div class="tile"><div class="k">Open interest (Binance)</div><div class="v">'+Number(oi.openInterest).toLocaleString("en-US",{maximumFractionDigits:0})+' BTC</div></div>');
@@ -328,13 +340,19 @@ async function loadSatoshi(){
   }
 }
 
-/* ---- Trade flow (Binance aggTrade WS) ---- */
+/* ---- Trade flow (live BTC trades, US-reachable sources with fallback) ----
+   stream.binance.com geo-blocks US visitors (451) and fstream opens but
+   sends nothing there, so: Binance Vision market-data stream first, then
+   Binance US, then Coinbase. "LIVE" only once trades actually arrive;
+   a silent socket is abandoned for the next source. */
 const trades=[]; // {t, price, qty, buy}
+let flowSource=null;
 function renderFlow(){
   const now=Date.now(), win=trades.filter(x=>now-x.t<5*60*1000);
   let buy=0,sell=0; for(const x of win){if(x.buy)buy+=x.qty;else sell+=x.qty;}
   tradedPastMinute=trades.filter(x=>now-x.t<60*1000).reduce((s,x)=>s+x.qty,0);
-  const tm=$("tileMinute"); if(tm)tm.textContent=tradedPastMinute.toFixed(2)+" BTC";
+  const tm=$("tileMinute"); if(tm)tm.textContent=flowSource?tradedPastMinute.toFixed(2)+" BTC":"— BTC";
+  if(!trades.length)return;
   const total=buy+sell, bp=total?buy/total*100:50;
   $("flowBox").innerHTML='<div style="display:flex;justify-content:space-between"><span class="up"><b>Buys '+bp.toFixed(0)+'%</b> · '+buy.toFixed(1)+' BTC</span>'
     +'<span class="down">'+sell.toFixed(1)+' BTC · <b>Sells '+(100-bp).toFixed(0)+'%</b></span></div>'
@@ -344,42 +362,103 @@ function renderFlow(){
       +'<span>'+fmtUsd(x.price,1)+'</span><span>'+x.qty.toFixed(3)+(x.qty>=0.5?" 🐋":"")+'</span>'
       +'<span class="'+(x.buy?"up":"down")+'"><b>'+(x.buy?"BUY":"SELL")+'</b></span></div>').join("")+'</div>';
 }
+const FLOW_SOURCES=[
+  {name:"Binance Vision",url:"wss://data-stream.binance.vision/ws/btcusdt@aggTrade",
+   parse:d=>(d&&d.e==="aggTrade")?{t:d.T||Date.now(),price:+d.p,qty:+d.q,buy:!d.m}:null},
+  {name:"Binance US",url:"wss://stream.binance.us:9443/ws/btcusd@aggTrade",
+   parse:d=>(d&&d.e==="aggTrade")?{t:d.T||Date.now(),price:+d.p,qty:+d.q,buy:!d.m}:null},
+  {name:"Coinbase",url:"wss://ws-feed.exchange.coinbase.com",
+   sub:JSON.stringify({type:"subscribe",product_ids:["BTC-USD"],channels:["matches"]}),
+   parse:d=>(d&&(d.type==="match"||d.type==="last_match"))?{t:Date.parse(d.time)||Date.now(),price:+d.price,qty:+d.size,buy:d.side==="sell"}:null},
+];
+let flowIdx=0;
 function connectFlow(){
-  let ws; try{ ws=new WebSocket("wss://stream.binance.com:9443/ws/btcusdt@aggTrade"); }
-  catch(e){ $("flowBox").innerHTML='<p class="unavail">Trade stream unavailable.</p>'; return; }
-  ws.onopen=()=>{$("flowLive").textContent="● LIVE";};
-  ws.onmessage=ev=>{ try{const d=JSON.parse(ev.data);
-    trades.push({t:d.T||Date.now(),price:+d.p,qty:+d.q,buy:!d.m});
+  const src=FLOW_SOURCES[flowIdx%FLOW_SOURCES.length];
+  $("flowLive").textContent="connecting · "+src.name+"…";
+  let ws,got=false,dead=false;
+  const fail=()=>{ if(dead)return; dead=true; flowSource=null; flowIdx++;
+    try{ws&&ws.close();}catch(e){}
+    $("flowLive").textContent="reconnecting…"; setTimeout(connectFlow,2500); };
+  try{ ws=new WebSocket(src.url); }catch(e){ fail(); return; }
+  const watchdog=setTimeout(()=>{ if(!got)fail(); },9000);
+  ws.onopen=()=>{ if(src.sub)ws.send(src.sub); };
+  ws.onmessage=ev=>{ try{const x=src.parse(JSON.parse(ev.data)); if(!x||!(x.qty>0))return;
+    if(!got){got=true;clearTimeout(watchdog);flowSource=src.name;
+      $("flowLive").textContent="● LIVE · "+src.name;}
+    trades.push(x);
     while(trades.length&&Date.now()-trades[0].t>6*60*1000)trades.shift();
     renderFlow(); }catch(e){} };
-  ws.onclose=()=>{$("flowLive").textContent="reconnecting…";setTimeout(connectFlow,4000);};
-  ws.onerror=()=>{try{ws.close();}catch(e){}};
+  ws.onclose=()=>{ if(!dead){clearTimeout(watchdog);fail();} };
+  ws.onerror=()=>{ try{ws.close();}catch(e){} };
 }
 
-/* ---- Liquidations (Binance futures forceOrder WS) ---- */
-const liqs=[]; // {t, side(long liquidated?), usd, price}
+/* ---- Liquidations (OKX public stream, Bybit/Binance fallback) ---- */
+const liqs=[]; // {t, sym, long, usd|null, price}
+let liqSource=null, liqLastAt=0;
+// OKX linear USDT swap contract values (verified vs OKX instruments API)
+const OKX_CTVAL={BTC:0.01,ETH:0.1,SOL:1,BNB:0.01,XRP:100,DOGE:1000,ADA:100,LINK:1,AVAX:1,LTC:1,DOT:1,NEAR:10,UNI:1,ATOM:1,FIL:0.1,ARB:10,OP:1,INJ:0.1,SUI:1,PEPE:10000000};
 function renderLiq(){
-  const now=Date.now(), win=liqs.filter(x=>now-x.t<60*60*1000);
-  let longs=0,shorts=0; for(const x of win){if(x.long)longs+=x.usd;else shorts+=x.usd;}
+  const now=Date.now();
+  const btc=liqs.filter(x=>x.sym==="BTC"&&now-x.t<60*60*1000);
+  let longs=0,shorts=0; for(const x of btc){if(x.usd==null)continue;if(x.long)longs+=x.usd;else shorts+=x.usd;}
   $("liqBox").innerHTML='<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">'
-    +'<span>1H: <b class="down">Longs '+fmtUsd(longs,0)+'</b></span><span><b class="up">Shorts '+fmtUsd(shorts,0)+'</b></span></div>'
+    +'<span>BTC 1H: <b class="down">Longs '+fmtUsd(longs,0)+'</b></span><span><b class="up">Shorts '+fmtUsd(shorts,0)+'</b></span></div>'
     +'<div class="rows trade" style="margin-top:8px">'
     +(liqs.length?liqs.slice(-8).reverse().map(x=>
-      '<div class="r"><span class="muted">'+new Date(x.t).toLocaleTimeString("en-GB")+'</span>'
+      '<div class="r'+(x.sym==="BTC"?" whale":"")+'"><span class="muted">'+new Date(x.t).toLocaleTimeString("en-GB")+'</span>'
+      +'<span><b>'+esc(x.sym)+'</b></span>'
       +'<span class="'+(x.long?"down":"up")+'"><b>'+(x.long?"Long":"Short")+'</b></span>'
-      +'<span>'+fmtUsd(x.usd,0)+'</span><span class="muted">'+fmtUsd(x.price,0)+'</span></div>').join("")
-      :'<div class="r"><span class="muted">Listening — no BTC liquidations yet this session</span></div>')
-    +'</div>';
+      +'<span>'+(x.usd==null?"—":fmtUsd(x.usd,0))+'</span><span class="muted">'+fmtUsd(x.price,x.price<1?4:0)+'</span></div>').join("")
+      :'<div class="r"><span class="muted">Listening'+(liqSource?" on "+esc(liqSource):"")+' — no liquidations yet this session</span></div>')
+    +'</div>'
+    +(liqLastAt?'<p class="credit">Last liquidation '+new Date(liqLastAt).toLocaleTimeString("en-GB")+'</p>':"");
 }
+function pushLiq(x){ liqs.push(x); liqLastAt=Date.now();
+  while(liqs.length&&Date.now()-liqs[0].t>65*60*1000)liqs.shift(); renderLiq(); }
+const LIQ_SOURCES=[
+  {name:"OKX",url:"wss://ws.okx.com/ws/v5/public",watchMs:30000,
+   sub:JSON.stringify({op:"subscribe",args:[{channel:"liquidation-orders",instType:"SWAP"}]}),
+   ping:"ping",
+   parse:d=>{ if(!d||!Array.isArray(d.data))return [];
+     const out=[];
+     for(const row of d.data){ const sym=String(row.instId||"").split("-")[0];
+       for(const det of (row.details||[])){
+         const px=+det.bkPx, sz=+det.sz, ct=OKX_CTVAL[sym];
+         out.push({t:+det.ts||Date.now(),sym,long:det.posSide==="long"||det.side==="sell",
+           usd:(ct&&px>0&&sz>0)?sz*ct*px:null,price:px}); } }
+     return out; }},
+  {name:"Bybit",url:"wss://stream.bybit.com/v5/public/linear",watchMs:45000,
+   sub:JSON.stringify({op:"subscribe",args:["BTCUSDT","ETHUSDT","SOLUSDT","XRPUSDT","DOGEUSDT","BNBUSDT"].map(s=>"allLiquidation."+s)}),
+   ping:JSON.stringify({op:"ping"}),
+   parse:d=>{ if(!d||!Array.isArray(d.data))return [];
+     return d.data.map(x=>({t:+x.updatedTime||Date.now(),
+       sym:String(x.symbol||"").replace(/USDT$/,""),long:x.side==="Sell",
+       usd:(+x.size)*(+x.price),price:+x.price})); }},
+  {name:"Binance",url:"wss://fstream.binance.com/ws/!forceOrder@arr",watchMs:45000,
+   parse:d=>{ const o=d&&d.o; if(!o)return [];
+     return [{t:o.T||Date.now(),sym:String(o.s||"").replace(/USDT$/,""),long:o.S==="SELL",
+       usd:(+o.q)*(+o.ap||+o.p),price:+o.ap||+o.p}]; }},
+];
+let liqIdx=0;
 function connectLiq(){
-  let ws; try{ ws=new WebSocket("wss://fstream.binance.com/ws/!forceOrder@arr"); }
-  catch(e){ $("liqBox").innerHTML='<p class="unavail">Liquidation stream unavailable.</p>'; return; }
-  ws.onopen=()=>{$("liqLive").textContent="● LIVE"; renderLiq();};
-  ws.onmessage=ev=>{ try{const d=JSON.parse(ev.data), o=d.o;
-    if(o&&o.s==="BTCUSDT"){ liqs.push({t:o.T||Date.now(),long:o.S==="SELL",usd:(+o.q)*(+o.ap||+o.p),price:+o.ap||+o.p});
-      while(liqs.length&&Date.now()-liqs[0].t>65*60*1000)liqs.shift(); renderLiq(); } }catch(e){} };
-  ws.onclose=()=>{$("liqLive").textContent="reconnecting…";setTimeout(connectLiq,4000);};
-  ws.onerror=()=>{try{ws.close();}catch(e){}};
+  const src=LIQ_SOURCES[liqIdx%LIQ_SOURCES.length];
+  $("liqLive").textContent="connecting · "+src.name+"…";
+  let ws,got=false,dead=false,pingTimer=null;
+  const fail=()=>{ if(dead)return; dead=true; liqSource=null; liqIdx++;
+    if(pingTimer)clearInterval(pingTimer);
+    try{ws&&ws.close();}catch(e){}
+    $("liqLive").textContent="reconnecting…"; setTimeout(connectLiq,3000); };
+  try{ ws=new WebSocket(src.url); }catch(e){ fail(); return; }
+  const watchdog=setTimeout(()=>{ if(!got)fail(); },src.watchMs);
+  ws.onopen=()=>{ if(src.sub)ws.send(src.sub);
+    if(src.ping)pingTimer=setInterval(()=>{try{ws.send(src.ping);}catch(e){}},20000); };
+  ws.onmessage=ev=>{ if(ev.data==="pong")return;
+    try{const rows=src.parse(JSON.parse(ev.data)); if(!rows.length)return;
+    if(!got){got=true;clearTimeout(watchdog);liqSource=src.name;
+      $("liqLive").textContent="● LIVE · "+src.name;}
+    rows.forEach(pushLiq); }catch(e){} };
+  ws.onclose=()=>{ if(!dead){clearTimeout(watchdog);fail();} };
+  ws.onerror=()=>{ try{ws.close();}catch(e){} };
 }
 
 /* ---- LiLGcoin News strip ---- */
@@ -393,11 +472,13 @@ async function loadNews(){
   }catch(e){ $("newsBox").innerHTML='<p class="unavail">News unavailable right now.</p>'; }
 }
 
+$("tickerStrip").addEventListener("touchstart",()=>$("tickerStrip").classList.add("paused"),{passive:true});
+$("tickerStrip").addEventListener("touchend",()=>setTimeout(()=>$("tickerStrip").classList.remove("paused"),2500),{passive:true});
 loadPrices(); loadFearGreed(); loadQfi(); loadSatoshi(); loadNews();
 connectFlow(); connectLiq();
 setInterval(loadPrices,60000); setInterval(loadQfi,10*60*1000);
 setInterval(loadSatoshi,60000); setInterval(loadNews,5*60*1000);
-setInterval(renderFlow,15000);
+setInterval(renderFlow,1000);
 </script>
 </body>
 </html>
