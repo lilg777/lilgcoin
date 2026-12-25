@@ -197,7 +197,33 @@
   .reply-item .muted { display: block; margin-bottom: 4px; }
   .bio-edit textarea { width: 100%; background: #0B0E11; color: #EAECEF; border: 1px solid #2B3139; border-radius: 8px; padding: 10px 12px; font: inherit; margin-bottom: 10px; }
   .back-btn { margin-bottom: 14px; }
-  @media (max-width: 560px) { .post-card, .chip-row, .post-actions, .comments, .hashtag-pills, .market-chips, .source-link, .pinned-label { margin-left: 0; } }
+  @media (max-width: 560px) { .post-card, .chip-row, .post-actions, .comments, .hashtag-pills, .market-chips, .source-link, .pinned-label, .quote-card, .reposted-label { margin-left: 0; } }
+  /* Top-4 social (Dec 25, 2026): search, trending, bell, repost/quote */
+  .search-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .search-row input { flex: 1; background: #161A1E; color: #EAECEF; border: 1px solid #2B3139; border-radius: 999px; padding: 10px 16px; font: inherit; }
+  .trending { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; color: #848E9C; font-size: 14px; }
+  .trending strong { color: #F0B90B; }
+  .trend-pill { background: #161A1E; border: 1px solid #2B3139; color: #EAECEF; border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .trend-pill:hover { border-color: #F0B90B; color: #F0B90B; }
+  .trend-pill .cnt { color: #848E9C; font-weight: 600; }
+  .search-results { margin-bottom: 16px; }
+  .search-user { display: flex; gap: 12px; align-items: center; padding: 10px 2px; border-bottom: 1px solid #1E2329; }
+  .bell-btn { position: relative; background: none; border: 1px solid #2B3139; border-radius: 8px; padding: 7px 12px; cursor: pointer; font-size: 16px; }
+  .bell-badge { position: absolute; top: -7px; right: -7px; background: #F6465D; color: #fff; border-radius: 999px; font-size: 11px; font-weight: 800; padding: 1px 6px; }
+  .notif-panel { background: #161A1E; border: 1px solid #2B3139; border-radius: 12px; padding: 8px 16px; margin-bottom: 16px; }
+  .notif-panel h2 { color: #fff; font-size: 18px; padding: 10px 0 4px; }
+  .notif-item { display: flex; gap: 12px; align-items: flex-start; padding: 11px 0; border-bottom: 1px solid #1E2329; color: #C8CDD4; cursor: pointer; }
+  .notif-item:last-child { border-bottom: none; }
+  .notif-item.unread { color: #fff; }
+  .notif-item .avatar { width: 36px; height: 36px; }
+  .notif-item p { flex: 1; }
+  .mention-link { background: none; border: none; color: #F0B90B; font: inherit; font-weight: 700; cursor: pointer; padding: 0; }
+  .reposted-label { color: #848E9C; font-size: 14px; font-weight: 700; margin: 0 0 8px 54px; }
+  .quote-card { border: 1px solid #2B3139; border-radius: 10px; padding: 12px 14px; margin: 12px 0 0 54px; background: #101418; color: #C8CDD4; }
+  .quote-card h4 { color: #fff; font-size: 16px; margin: 4px 0; }
+  .quote-card p { white-space: pre-wrap; word-break: break-word; }
+  .post-actions .reposted { color: #0ECB81; }
+  .quote-banner { display: flex; justify-content: space-between; gap: 10px; background: #101418; border: 1px solid #2B3139; border-radius: 8px; padding: 9px 12px; margin-bottom: 10px; color: #C8CDD4; font-size: 14px; }
 </style>
 </head>
 <body>
@@ -277,6 +303,14 @@
     <p>Crypto posts from the LiLGcoin community — and <strong>LiLGcoin News</strong>, posting pricing, ecosystem and market headlines every hour.</p>
   </div>
 
+  <form class="search-row" id="searchForm" role="search">
+    <input id="searchInput" type="search" maxlength="60" placeholder="Search Crossroads — people, posts, #hashtags" aria-label="Search Crossroads">
+    <button type="submit" class="gold-btn">Search</button>
+  </form>
+  <div id="trending" class="trending" hidden></div>
+  <div id="notifPanel" class="notif-panel" hidden></div>
+  <div id="searchResults" class="search-results" hidden></div>
+
   <nav class="feed-tabs" id="feedTabs" aria-label="Crossroads tabs">
     <button type="button" data-tab="recommended" class="active">Recommended</button>
     <button type="button" data-tab="news">News</button>
@@ -288,10 +322,14 @@
 
   <section id="composer" class="composer" hidden>
     <input id="postHeadline" type="text" maxlength="140" placeholder="Headline (optional)">
-    <textarea id="postBody" rows="3" maxlength="2000" placeholder="Share a crypto post… $LGX and #LiLGcoin work here"></textarea>
+    <textarea id="postBody" rows="3" maxlength="2000" placeholder="Share a crypto post… $LGX, #LiLGcoin and @mentions work here"></textarea>
     <div id="composerPreview" class="composer-preview" hidden>
       <img id="composerPreviewImg" alt="Picture to post">
       <button type="button" id="composerPicRemove" class="pic-btn">Remove picture</button>
+    </div>
+    <div id="quoteBanner" class="quote-banner" hidden>
+      <span id="quoteBannerText"></span>
+      <button type="button" id="quoteCancel" class="pic-btn">✕ Cancel quote</button>
     </div>
     <div class="composer-row">
       <select id="postTicker" aria-label="Ticker tag">
@@ -361,6 +399,7 @@
     profile: null, // username when profile view is open
     profileTab: "posts",
     pendingImageId: null,
+    quotePost: null, // {id, author, body} when quoting
     offset: 0,
     loading: false,
     authMode: "login",
@@ -398,7 +437,7 @@
       });
   }
   // Post text/headline/comments: decode entities, escape, linkify.
-  function renderText(s) { return linkify(esc(decodeEntities(s))); }
+  function renderText(s, mentions) { return linkify(esc(decodeEntities(s)), mentions); }
   function timeAgo(ts) {
     var s = Math.max(1, Math.floor((Date.now() - ts) / 1000));
     if (s < 60) return s + "s ago";
@@ -466,7 +505,11 @@
     return ticker === "LGX" ? "price.html" : "exchange.html";
   }
   // Linkify $TICKER cashtags and #Topic tags in already-escaped text.
-  function linkify(escaped) {
+  function linkify(escaped, mentions) {
+    var known = {};
+    (mentions || []).forEach(function (m) {
+      if (m && m.username) known[m.username.toLowerCase()] = m.username;
+    });
     return escaped
       .replace(/\$(LGX|BTC|BNB|ASTER|GIGGLE|SIGN|USDT)\b/g, function (m, t) {
         return '<a class="cashtag" href="' + tickerHref(t) + '">$' + t + "</a>";
@@ -476,6 +519,14 @@
         // posts with that exact hashtag.
         return '<button type="button" class="hashtag-pill tag-link" data-tag="' +
           tag + '">#' + tag + "</button>";
+      })
+      // @mentions link only when the server resolved a real account
+      // (Dec 25, 2026) — ghost @names stay plain text.
+      .replace(/(^|[^A-Za-z0-9_@])@([A-Za-z0-9_]{3,24})\b/g, function (m, pre, name) {
+        var canonical = known[name.toLowerCase()];
+        if (!canonical) return m;
+        return pre + '<button type="button" class="mention-link profile-link" data-username="' +
+          esc(canonical) + '">@' + esc(name) + "</button>";
       });
   }
   // Mentioned tickers for Binance-style market chips: primary ticker
@@ -635,6 +686,7 @@
         (state.user.avatarUrl
           ? '<button type="button" id="avatarRemoveBtn" class="pic-btn">Remove</button> ' : "") +
         '<input id="avatarPic" type="file" accept="image/jpeg,image/png,image/webp" hidden> ' +
+        '<button type="button" id="bellBtn" class="bell-btn" aria-label="Notifications">🔔<span id="bellBadge" class="bell-badge" hidden></span></button> ' +
         '<button type="button" id="logoutBtn" class="ghost-btn">Log out</button></span>';
       $("composer").hidden = false;
       $("avatarBtn").addEventListener("click", function () { $("avatarPic").click(); });
@@ -660,9 +712,12 @@
           renderAuthBar(); loadFeed(true);
         }).catch(function (err) { alert(err.message); });
       });
+      $("bellBtn").addEventListener("click", toggleNotifications);
+      refreshBell();
       $("logoutBtn").addEventListener("click", function () {
         api("/auth/logout", { method: "POST" }).catch(function () {});
         state.token = null; state.user = null;
+        $("notifPanel").hidden = true;
         localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY);
         renderAuthBar(); loadFeed(true);
       });
@@ -750,9 +805,11 @@
       body: body,
       ticker: $("postTicker").value || undefined,
       imageId: state.pendingImageId || undefined,
+      quotePostId: state.quotePost ? state.quotePost.id : undefined,
     } }).then(function () {
       $("postHeadline").value = ""; $("postBody").value = ""; $("postTicker").value = "";
       state.pendingImageId = null;
+      clearQuote();
       $("composerPreview").hidden = true;
       $("composerMsg").textContent = "";
       setTagFilter(""); loadFeed(true);
@@ -766,7 +823,7 @@
     var a = p.author || {};
     var isNews = a.id === "lilgcoin-news";
     var verified = authorBadge(a, 17);
-    var headline = p.headline ? '<h3>' + renderText(p.headline) + "</h3>" : "";
+    var headline = p.headline ? '<h3>' + renderText(p.headline, p.mentions) + "</h3>" : "";
     // No "Source" line (Austin, Dec 18 2026): hashtag topics instead.
     var image = p.imageUrl
       ? '<img class="post-image" src="' + esc(API + p.imageUrl) + '" alt="Post picture" loading="lazy">'
@@ -808,18 +865,36 @@
       : "";
     var mine = state.user && a.id === state.user.id;
     var pinnedHere = state.profilePinnedId && state.profilePinnedId === p.id;
-    return '<article class="post" id="post-' + esc(p.id) + '">' +
+    var repostedLabel = p.repostedBy
+      ? '<div class="reposted-label">🔁 <button type="button" class="mention-link profile-link" data-username="' +
+        esc(p.repostedBy.username || "") + '">' + esc(p.repostedBy.displayName || "") +
+        "</button> reposted</div>"
+      : "";
+    var quoteCard = "";
+    if (p.quote) {
+      var qa = p.quote.author || {};
+      quoteCard = '<div class="quote-card"><button type="button" class="author-link profile-link" data-username="' +
+        esc(qa.username || "") + '"><span class="author">' + esc(qa.displayName || "Unknown") +
+        "</span></button>" + authorBadge(qa, 14) +
+        ' <span class="handle">@' + esc(qa.username || "") + "</span>" +
+        (p.quote.headline ? "<h4>" + renderText(p.quote.headline) + "</h4>" : "") +
+        "<p>" + renderText(p.quote.body) + "</p></div>";
+    }
+    return '<article class="post" id="post-' + esc(p.id) + '">' + repostedLabel +
       '<div class="post-head">' +
         '<button type="button" class="avatar-btn profile-link" data-username="' + esc(a.username || "") + '" aria-label="View profile">' + avatarHtml(a) + "</button>" +
         '<div><button type="button" class="author-link profile-link" data-username="' + esc(a.username || "") + '"><span class="author">' + esc(a.displayName || "Unknown") + "</span></button>" + verified +
         ' <span class="handle">@' + esc(a.username || "") + "</span>" +
         ' <span class="dot">·</span> <time>' + timeAgo(p.createdAt) + "</time></div></div>" +
-      '<div class="post-card">' + headline + "<p>" + renderText(p.body) + "</p>" + image + "</div>" +
+      '<div class="post-card">' + headline + "<p>" + renderText(p.body, p.mentions) + "</p>" + image + "</div>" +
+      quoteCard +
       (pills ? '<div class="hashtag-pills">' + pills + "</div>" : "") +
       marketChips + sourceLink +
       '<div class="post-actions">' +
         '<button type="button" class="act comment-btn" data-id="' + esc(p.id) + '">💬 <span>' + (p.commentCount || 0) + "</span></button>" +
         '<button type="button" class="act like-btn' + (p.likedByMe ? " liked" : "") + '" data-id="' + esc(p.id) + '">👍 <span>' + (p.likeCount || 0) + "</span></button>" +
+        '<button type="button" class="act repost-btn' + (p.repostedByMe ? " reposted" : "") + '" data-id="' + esc(p.id) + '">🔁 <span>' + (p.repostCount || 0) + "</span></button>" +
+        '<button type="button" class="act quote-btn" data-id="' + esc(p.id) + '" data-author="' + esc(a.username || "") + '">❝ <span>' + (p.quoteCount || 0) + "</span></button>" +
         '<button type="button" class="act share-btn" data-id="' + esc(p.id) + '">↗ Share</button>' +
         (mine ? '<button type="button" class="act pin-btn" data-id="' + esc(p.id) + '">' +
           (pinnedHere ? "📌 Unpin" : "📌 Pin") + "</button>" : "") +
@@ -878,6 +953,162 @@
     }).then(function () { state.loading = false; });
   }
 
+  // ---------- repost / quote actions (Dec 25, 2026) ----------
+  function doRepost(btn) {
+    if (!state.user) { openAuth("login"); return; }
+    api("/posts/" + btn.dataset.id + "/repost", { method: "POST" }).then(function (j) {
+      btn.classList.toggle("reposted", j.repostedByMe);
+      btn.querySelector("span").textContent = j.repostCount;
+    }).catch(function (err) { alert(err.message); });
+  }
+  function startQuote(btn) {
+    if (!state.user) { openAuth("login"); return; }
+    state.quotePost = { id: btn.dataset.id, author: btn.dataset.author || "" };
+    $("quoteBannerText").textContent = "Quoting @" + state.quotePost.author + " — write your take, then Post.";
+    $("quoteBanner").hidden = false;
+    $("composer").hidden = false;
+    $("composer").scrollIntoView({ behavior: "smooth", block: "center" });
+    $("postBody").focus();
+  }
+  function clearQuote() {
+    state.quotePost = null;
+    $("quoteBanner").hidden = true;
+  }
+  $("quoteCancel").addEventListener("click", clearQuote);
+
+  // ---------- notifications bell (Dec 25, 2026) ----------
+  function setBell(count) {
+    var badge = $("bellBadge");
+    if (!badge) return;
+    badge.hidden = !count;
+    badge.textContent = count > 99 ? "99+" : String(count || "");
+  }
+  function refreshBell() {
+    if (!state.user) return;
+    api("/notifications").then(function (j) { setBell(j.unreadCount); }).catch(function () {});
+  }
+  var NOTIF_VERBS = {
+    like: "liked your post", reply: "replied to your post",
+    follow: "followed you", mention: "mentioned you",
+    repost: "reposted your post", quote: "quoted your post",
+  };
+  function toggleNotifications() {
+    var panel = $("notifPanel");
+    if (!panel.hidden) { panel.hidden = true; return; }
+    panel.hidden = false;
+    panel.innerHTML = "<h2>Notifications</h2><p class=\"muted\">Loading…</p>";
+    api("/notifications").then(function (j) {
+      var html = "<h2>Notifications</h2>";
+      html += j.notifications.length ? j.notifications.map(function (n) {
+        return '<div class="notif-item' + (n.read ? "" : " unread") + '" data-post="' +
+          esc(n.postId || "") + '" data-username="' + esc(n.actor.username || "") + '">' +
+          avatarHtml(n.actor) + "<p><strong>" + esc(n.actor.displayName || "") + "</strong>" +
+          authorBadge(n.actor, 14) + " " + esc(NOTIF_VERBS[n.type] || n.type) +
+          (n.text ? ' — <span class="muted">' + esc(decodeEntities(n.text)) + "</span>" : "") +
+          ' <span class="muted">· ' + timeAgo(n.createdAt) + "</span></p></div>";
+      }).join("") : '<p class="muted">Nothing yet. Likes, replies, follows, mentions, reposts and quotes land here.</p>';
+      panel.innerHTML = html;
+      panel.querySelectorAll(".notif-item").forEach(function (item) {
+        item.addEventListener("click", function () {
+          panel.hidden = true;
+          if (item.dataset.post) {
+            closeProfile(true); setTagFilter(""); state.tab = "recommended";
+            location.hash = item.dataset.post;
+            loadFeed(true);
+          } else if (item.dataset.username) {
+            openProfile(item.dataset.username);
+          }
+        });
+      });
+      if (j.unreadCount) {
+        api("/notifications/read", { method: "POST", body: {} })
+          .then(function () { setBell(0); }).catch(function () {});
+      }
+    }).catch(function () {
+      panel.innerHTML = "<h2>Notifications</h2><p class=\"muted\">Unavailable right now.</p>";
+    });
+  }
+
+  // ---------- search + trending (Dec 25, 2026) ----------
+  function runSearch(q) {
+    var box = $("searchResults");
+    box.hidden = false;
+    box.innerHTML = '<p class="feed-status">Searching…</p>';
+    api("/search?q=" + encodeURIComponent(q)).then(function (j) {
+      var html = '<div class="tag-bar"><span>Results for <strong>' + esc(q) +
+        '</strong></span><button type="button" class="ghost-btn" id="searchClear">✕ Clear</button></div>';
+      if (j.users.length) {
+        html += "<h3 style=\"color:#fff;margin:10px 0\">People</h3>" + j.users.map(function (u) {
+          return '<div class="search-user">' +
+            '<button type="button" class="avatar-btn profile-link" data-username="' + esc(u.username) + '">' + avatarHtml(u) + "</button>" +
+            '<div><button type="button" class="author-link profile-link" data-username="' + esc(u.username) +
+            '"><span class="author">' + esc(u.displayName) + "</span></button>" + authorBadge(u, 15) +
+            ' <span class="handle">@' + esc(u.username) + "</span>" +
+            (u.bio ? '<div class="muted">' + esc(decodeEntities(u.bio)) + "</div>" : "") + "</div></div>";
+        }).join("");
+      }
+      if (j.posts.length) {
+        html += "<h3 style=\"color:#fff;margin:14px 0 4px\">Posts</h3>" + j.posts.map(postHtml).join("");
+      }
+      if (!j.users.length && !j.posts.length) {
+        html += '<p class="feed-status">No results for ' + esc(q) + " yet.</p>";
+      }
+      box.innerHTML = html;
+      fillMarketBars();
+      $("searchClear").addEventListener("click", function () {
+        box.hidden = true; box.innerHTML = ""; $("searchInput").value = "";
+      });
+    }).catch(function () {
+      box.innerHTML = '<p class="feed-status">Search unavailable right now.</p>';
+    });
+  }
+  $("searchForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var q = $("searchInput").value.trim();
+    if (q.length < 2) return;
+    closeProfile(true);
+    runSearch(q);
+  });
+  $("searchResults").addEventListener("click", function (e) {
+    var profileLink = e.target.closest(".profile-link");
+    if (profileLink && profileLink.dataset.username) { openProfile(profileLink.dataset.username); return; }
+    var tagLink = e.target.closest(".tag-link");
+    if (tagLink && tagLink.dataset.tag) { applyTagFilter(tagLink.dataset.tag); return; }
+    var like = e.target.closest(".like-btn");
+    if (like) {
+      if (!state.user) { openAuth("login"); return; }
+      api("/posts/" + like.dataset.id + "/like", { method: "POST" }).then(function (j) {
+        like.classList.toggle("liked", j.likedByMe);
+        like.querySelector("span").textContent = j.likeCount;
+      }).catch(function () {});
+      return;
+    }
+    var repost = e.target.closest(".repost-btn");
+    if (repost) { doRepost(repost); return; }
+    var quote = e.target.closest(".quote-btn");
+    if (quote) { startQuote(quote); return; }
+    var commentBtn = e.target.closest(".comment-btn");
+    if (commentBtn) toggleComments(commentBtn.dataset.id, commentBtn);
+  });
+  function loadTrending() {
+    api("/trending").then(function (j) {
+      var box = $("trending");
+      if (!j.trending || !j.trending.length) { box.hidden = true; return; }
+      box.hidden = false;
+      box.innerHTML = "<strong>🔥 Trending</strong>" + j.trending.map(function (t) {
+        return '<button type="button" class="trend-pill" data-trend="' + esc(t.tag) + '">' +
+          esc(t.tag) + ' <span class="cnt">' + t.count + "</span></button>";
+      }).join("");
+      box.querySelectorAll(".trend-pill").forEach(function (pill) {
+        pill.addEventListener("click", function () {
+          var tag = pill.dataset.trend;
+          if (tag.charAt(0) === "#") applyTagFilter(tag.slice(1));
+          else { $("searchInput").value = tag; runSearch(tag); }
+        });
+      });
+    }).catch(function () {});
+  }
+
   feedList.addEventListener("click", function (e) {
     var profileLink = e.target.closest(".profile-link");
     if (profileLink && profileLink.dataset.username) {
@@ -922,6 +1153,10 @@
         });
       }
     }
+    var repost = e.target.closest(".repost-btn");
+    if (repost) doRepost(repost);
+    var quote = e.target.closest(".quote-btn");
+    if (quote) startQuote(quote);
     if (commentBtn) toggleComments(commentBtn.dataset.id, commentBtn);
   });
 
@@ -936,7 +1171,7 @@
           esc(c.author.username || "") + '"><strong>' + esc(c.author.displayName) + "</strong></button>" +
           authorBadge(c.author, 14) + " " +
           '<span class="handle">@' + esc(c.author.username) + "</span> · " + timeAgo(c.createdAt) +
-          "<p>" + renderText(c.body) + "</p></div>";
+          "<p>" + renderText(c.body, c.mentions) + "</p></div>";
       }).join("") || '<p class="muted">No comments yet.</p>';
       if (state.user) {
         html += '<form class="comment-form"><input type="text" maxlength="500" placeholder="Add a comment…" required>' +
@@ -1150,6 +1385,10 @@
         }).catch(function () {});
         return;
       }
+      var repost = e.target.closest(".repost-btn");
+      if (repost) { doRepost(repost); return; }
+      var quote = e.target.closest(".quote-btn");
+      if (quote) { startQuote(quote); return; }
       var commentBtn = e.target.closest(".comment-btn");
       if (commentBtn) toggleComments(commentBtn.dataset.id, commentBtn);
     });
@@ -1179,7 +1418,7 @@
         ? j.replies.map(function (r) {
             return '<div class="reply-item"><span class="muted">Replying to ' +
               esc(decodeEntities(r.postHeadline || "a post")) + " · " + timeAgo(r.createdAt) + "</span>" +
-              renderText(r.body) + "</div>";
+              renderText(r.body, r.mentions) + "</div>";
           }).join("")
         : '<p class="feed-status">No replies yet.</p>';
     }).catch(function () {
@@ -1188,6 +1427,7 @@
   }
 
   renderAuthBar();
+  loadTrending();
   loadFeed(true);
   var initialProfile = profileFromUrl();
   if (initialProfile) openProfile(initialProfile, false);
